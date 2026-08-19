@@ -122,7 +122,7 @@ function Index() {
         )}
 
         {video && (
-          <div className="absolute bottom-4 left-4 flex items-center gap-2">
+          <div className="absolute bottom-4 left-4 z-20 flex items-center gap-2">
             <button
               type="button"
               onClick={togglePlay}

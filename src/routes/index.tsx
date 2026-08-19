@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pause, Play, RectangleHorizontal, RectangleVertical, RotateCw, SkipForward } from "lucide-react";
 import { embedUrl, loadVideos, type VideoItem } from "@/lib/videos";
+import logoAsset from "@/assets/grupo_vyacom.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -69,7 +70,7 @@ function Index() {
   return (
     <main className="min-h-screen bg-background">
       <h1 className="sr-only">Banner de vídeos em tela cheia</h1>
-      <section className="relative h-screen w-full overflow-hidden bg-foreground/95">
+      <section className="relative h-screen w-full overflow-hidden bg-background">
         {video ? (
           <iframe
             key={video.id}
@@ -89,15 +90,15 @@ function Index() {
           ready && (
             <div className="flex h-full w-full items-center justify-center px-6 text-center">
               <div className="max-w-md">
-                <p className="text-lg font-medium text-background">
+                <p className="text-lg font-medium text-foreground">
                   Nenhum vídeo cadastrado
                 </p>
-                <p className="mt-2 text-sm text-background/70">
+                <p className="mt-2 text-sm text-foreground/70">
                   Adicione links do YouTube no painel administrativo.
                 </p>
                 <Link
                   to="/admin"
-                  className="mt-6 inline-flex items-center justify-center rounded-md bg-background px-4 py-2 text-sm font-medium text-foreground transition-opacity hover:opacity-90"
+                  className="mt-6 inline-flex items-center justify-center rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
                 >
                   Abrir painel
                 </Link>
@@ -106,13 +107,23 @@ function Index() {
           )
         )}
 
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
+          <div className="rounded-xl bg-background/90 p-6 shadow-lg backdrop-blur-sm">
+            <img
+              src={logoAsset.url}
+              alt="Grupo Vyacom"
+              className="max-h-[40vh] w-auto max-w-full object-contain"
+            />
+          </div>
+        </div>
+
         {video && (
           <div className="absolute bottom-4 left-4 flex items-center gap-2">
             <button
               type="button"
               onClick={togglePlay}
               aria-label={playing ? "Pausar vídeo" : "Reproduzir vídeo"}
-              className="inline-flex items-center gap-2 rounded-md bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground backdrop-blur transition-opacity hover:opacity-90"
+              className="inline-flex items-center gap-2 rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90"
             >
               {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
               {playing ? "Pausar" : "Reproduzir"}
@@ -122,7 +133,7 @@ function Index() {
               onClick={next}
               disabled={videos.length < 2}
               aria-label="Próximo vídeo"
-              className="inline-flex items-center gap-2 rounded-md bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground backdrop-blur transition-opacity hover:opacity-90 disabled:opacity-40"
+              className="inline-flex items-center gap-2 rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90 disabled:opacity-40"
             >
               <SkipForward className="h-4 w-4" />
               Próximo
@@ -132,7 +143,7 @@ function Index() {
               onClick={() => setVertical((v) => !v)}
               aria-pressed={vertical}
               aria-label={vertical ? "Visualizar na horizontal" : "Visualizar na vertical"}
-              className="inline-flex items-center gap-2 rounded-md bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground backdrop-blur transition-opacity hover:opacity-90"
+              className="inline-flex items-center gap-2 rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90"
             >
               {vertical ? (
                 <RectangleHorizontal className="h-4 w-4" />
@@ -145,7 +156,7 @@ function Index() {
               type="button"
               onClick={rotate}
               aria-label="Girar vídeo"
-              className="inline-flex items-center gap-2 rounded-md bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground backdrop-blur transition-opacity hover:opacity-90"
+              className="inline-flex items-center gap-2 rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90"
             >
               <RotateCw className="h-4 w-4" />
               Girar
@@ -155,7 +166,7 @@ function Index() {
 
         <Link
           to="/admin"
-          className="absolute bottom-4 right-4 rounded-md bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground backdrop-blur transition-opacity hover:opacity-90"
+          className="absolute bottom-4 right-4 rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90"
         >
           Painel
         </Link>

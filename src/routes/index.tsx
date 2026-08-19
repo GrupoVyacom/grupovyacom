@@ -25,14 +25,26 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+function formatTime(seconds: number) {
+  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+  const total = Math.floor(seconds);
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
 function Index() {
+
   const [videos, setVideos] = useState<VideoItem[]>([]);
   const [index, setIndex] = useState(0);
   const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(true);
   const [vertical, setVertical] = useState(false);
   const [rotation, setRotation] = useState(0);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+
 
   useEffect(() => {
     const list = loadVideos();
@@ -43,17 +55,65 @@ function Index() {
 
   const video = videos[index] ?? null;
 
-  const command = useCallback((func: "playVideo" | "pauseVideo") => {
-    iframeRef.current?.contentWindow?.postMessage(
-      JSON.stringify({ event: "command", func, args: [] }),
-      "*",
-    );
-  }, []);
+  const command = useCallback(
+    (func: "playVideo" | "pauseVideo" | "seekTo", args: unknown[] = []) => {
+      iframeRef.current?.contentWindow?.postMessage(
+        JSON.stringify({ event: "command", func, args }),
+        "*",
+      );
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (!video) return;
+    setCurrentTime(0);
+    setDuration(0);
+
+    const onMessage = (e: MessageEvent) => {
+      if (typeof e.data !== "string") return;
+      if (!e.origin.includes("youtube.com")) return;
+      try {
+        const data = JSON.parse(e.data);
+        const info = data?.info;
+        if (!info) return;
+        if (typeof info.currentTime === "number") setCurrentTime(info.currentTime);
+        if (typeof info.duration === "number" && info.duration > 0)
+          setDuration(info.duration);
+        if (typeof info.playerState === "number") setPlaying(info.playerState === 1);
+      } catch {
+        /* ignore */
+      }
+    };
+
+    window.addEventListener("message", onMessage);
+    const interval = window.setInterval(() => {
+      iframeRef.current?.contentWindow?.postMessage(
+        JSON.stringify({ event: "listening", id: video.id }),
+        "*",
+      );
+    }, 500);
+
+    return () => {
+      window.removeEventListener("message", onMessage);
+      window.clearInterval(interval);
+    };
+  }, [video]);
 
   const togglePlay = () => {
     command(playing ? "pauseVideo" : "playVideo");
     setPlaying((p) => !p);
   };
+
+  const seek = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!duration) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
+    const time = ratio * duration;
+    command("seekTo", [time, true]);
+    setCurrentTime(time);
+  };
+
 
   const next = () => {
     if (videos.length < 2) return;
@@ -122,7 +182,35 @@ function Index() {
         )}
 
         {video && (
+          <div className="absolute bottom-14 left-4 right-4 z-20 flex items-center gap-3">
+            <span className="w-12 text-right text-xs font-medium text-background/90 tabular-nums drop-shadow">
+              {formatTime(currentTime)}
+            </span>
+            <div
+              onClick={seek}
+              role="progressbar"
+              aria-label="Progresso do vídeo"
+              aria-valuemin={0}
+              aria-valuemax={Math.round(duration)}
+              aria-valuenow={Math.round(currentTime)}
+              className="group h-2 flex-1 cursor-pointer overflow-hidden rounded-full bg-foreground/25 backdrop-blur"
+            >
+              <div
+                className="h-full rounded-full bg-background transition-[width] duration-200"
+                style={{
+                  width: duration ? `${Math.min((currentTime / duration) * 100, 100)}%` : "0%",
+                }}
+              />
+            </div>
+            <span className="w-12 text-xs font-medium text-background/90 tabular-nums drop-shadow">
+              {formatTime(duration)}
+            </span>
+          </div>
+        )}
+
+        {video && (
           <div className="absolute bottom-4 left-4 z-20 flex items-center gap-2">
+
             <button
               type="button"
               onClick={togglePlay}

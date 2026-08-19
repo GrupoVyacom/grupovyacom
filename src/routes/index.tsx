@@ -173,7 +173,35 @@ function Index() {
         )}
 
         {video && (
+          <div className="absolute bottom-14 left-4 right-4 z-20 flex items-center gap-3">
+            <span className="w-12 text-right text-xs font-medium text-background/90 tabular-nums drop-shadow">
+              {formatTime(currentTime)}
+            </span>
+            <div
+              onClick={seek}
+              role="progressbar"
+              aria-label="Progresso do vídeo"
+              aria-valuemin={0}
+              aria-valuemax={Math.round(duration)}
+              aria-valuenow={Math.round(currentTime)}
+              className="group h-2 flex-1 cursor-pointer overflow-hidden rounded-full bg-foreground/25 backdrop-blur"
+            >
+              <div
+                className="h-full rounded-full bg-background transition-[width] duration-200"
+                style={{
+                  width: duration ? `${Math.min((currentTime / duration) * 100, 100)}%` : "0%",
+                }}
+              />
+            </div>
+            <span className="w-12 text-xs font-medium text-background/90 tabular-nums drop-shadow">
+              {formatTime(duration)}
+            </span>
+          </div>
+        )}
+
+        {video && (
           <div className="absolute bottom-4 left-4 z-20 flex items-center gap-2">
+
             <button
               type="button"
               onClick={togglePlay}

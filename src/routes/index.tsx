@@ -88,7 +88,14 @@ function Index() {
           />
         ) : (
           ready && (
-            <div className="flex h-full w-full items-center justify-center px-6 text-center">
+            <div className="flex h-full w-full flex-col items-center justify-center gap-6 px-6 text-center">
+              <div className="rounded-xl bg-background p-6 shadow-lg">
+                <img
+                  src={logoAsset.url}
+                  alt="Grupo Vyacom"
+                  className="max-h-[40vh] w-auto max-w-full object-contain"
+                />
+              </div>
               <div className="max-w-md">
                 <p className="text-lg font-medium text-foreground">
                   Nenhum vídeo cadastrado
@@ -106,16 +113,6 @@ function Index() {
             </div>
           )
         )}
-
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
-          <div className="rounded-xl bg-background/90 p-6 shadow-lg backdrop-blur-sm">
-            <img
-              src={logoAsset.url}
-              alt="Grupo Vyacom"
-              className="max-h-[40vh] w-auto max-w-full object-contain"
-            />
-          </div>
-        </div>
 
         {video && (
           <div className="absolute bottom-4 left-4 flex items-center gap-2">

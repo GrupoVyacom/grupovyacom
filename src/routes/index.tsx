@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pause, Play, SkipForward } from "lucide-react";
+import { Pause, Play, RectangleHorizontal, RectangleVertical, SkipForward } from "lucide-react";
 import { embedUrl, loadVideos, type VideoItem } from "@/lib/videos";
 
 export const Route = createFileRoute("/")({
@@ -29,6 +29,7 @@ function Index() {
   const [index, setIndex] = useState(0);
   const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(true);
+  const [vertical, setVertical] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
   useEffect(() => {

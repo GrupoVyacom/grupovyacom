@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pause, Play, RectangleHorizontal, RectangleVertical, RotateCw, SkipForward } from "lucide-react";
 import { embedUrl, loadVideos, type VideoItem } from "@/lib/videos";
+import logoAsset from "@/assets/grupo_vyacom.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({

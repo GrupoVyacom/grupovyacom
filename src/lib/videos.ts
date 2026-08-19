@@ -44,6 +44,7 @@ export function pickRandom(videos: VideoItem[]): VideoItem | null {
 
 export function embedUrl(youtubeId: string) {
   const params = new URLSearchParams({
+    enablejsapi: "1",
     autoplay: "1",
     mute: "1",
     controls: "0",

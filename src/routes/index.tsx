@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { embedUrl, loadVideos, pickRandom, type VideoItem } from "@/lib/videos";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Pause, Play, SkipForward } from "lucide-react";
+import { embedUrl, loadVideos, type VideoItem } from "@/lib/videos";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -24,13 +25,40 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const [video, setVideo] = useState<VideoItem | null>(null);
+  const [videos, setVideos] = useState<VideoItem[]>([]);
+  const [index, setIndex] = useState(0);
   const [ready, setReady] = useState(false);
+  const [playing, setPlaying] = useState(true);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
   useEffect(() => {
-    setVideo(pickRandom(loadVideos()));
+    const list = loadVideos();
+    setVideos(list);
+    setIndex(list.length ? Math.floor(Math.random() * list.length) : 0);
     setReady(true);
   }, []);
+
+  const video = videos[index] ?? null;
+
+  const command = useCallback((func: "playVideo" | "pauseVideo") => {
+    iframeRef.current?.contentWindow?.postMessage(
+      JSON.stringify({ event: "command", func, args: [] }),
+      "*",
+    );
+  }, []);
+
+  const togglePlay = () => {
+    command(playing ? "pauseVideo" : "playVideo");
+    setPlaying((p) => !p);
+  };
+
+  const next = () => {
+    if (videos.length < 2) return;
+    let n = index;
+    while (n === index) n = Math.floor(Math.random() * videos.length);
+    setIndex(n);
+    setPlaying(true);
+  };
 
   return (
     <main className="min-h-screen bg-background">
@@ -39,6 +67,7 @@ function Index() {
         {video ? (
           <iframe
             key={video.id}
+            ref={iframeRef}
             title="Vídeo em destaque"
             src={embedUrl(video.youtubeId)}
             allow="autoplay; encrypted-media; picture-in-picture"
@@ -65,6 +94,31 @@ function Index() {
             </div>
           )
         )}
+
+        {video && (
+          <div className="absolute bottom-4 left-4 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={togglePlay}
+              aria-label={playing ? "Pausar vídeo" : "Reproduzir vídeo"}
+              className="inline-flex items-center gap-2 rounded-md bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground backdrop-blur transition-opacity hover:opacity-90"
+            >
+              {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+              {playing ? "Pausar" : "Reproduzir"}
+            </button>
+            <button
+              type="button"
+              onClick={next}
+              disabled={videos.length < 2}
+              aria-label="Próximo vídeo"
+              className="inline-flex items-center gap-2 rounded-md bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground backdrop-blur transition-opacity hover:opacity-90 disabled:opacity-40"
+            >
+              <SkipForward className="h-4 w-4" />
+              Próximo
+            </button>
+          </div>
+        )}
+
         <Link
           to="/admin"
           className="absolute bottom-4 right-4 rounded-md bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground backdrop-blur transition-opacity hover:opacity-90"

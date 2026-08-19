@@ -170,7 +170,7 @@ function Index() {
 
         <Link
           to="/admin"
-          className="absolute bottom-4 right-4 rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90"
+          className="absolute bottom-4 right-4 z-20 rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90"
         >
           Painel
         </Link>

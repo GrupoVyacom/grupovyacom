@@ -32,7 +32,10 @@ function Index() {
   const [playing, setPlaying] = useState(true);
   const [vertical, setVertical] = useState(false);
   const [rotation, setRotation] = useState(0);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+
 
   useEffect(() => {
     const list = loadVideos();

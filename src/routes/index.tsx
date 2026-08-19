@@ -72,20 +72,27 @@ function Index() {
       <h1 className="sr-only">Banner de vídeos em tela cheia</h1>
       <section className="relative h-screen w-full overflow-hidden bg-background">
         {video ? (
-          <iframe
-            key={video.id}
-            ref={iframeRef}
-            title="Vídeo em destaque"
-            src={embedUrl(video.youtubeId)}
-            allow="autoplay; encrypted-media; picture-in-picture"
-            allowFullScreen
-            style={{ transform: `translate(-50%, -50%) rotate(${rotation}deg)` }}
-            className={
-              vertical
-                ? "pointer-events-none absolute left-1/2 top-1/2 aspect-[9/16] h-full max-h-screen w-auto max-w-full border-0"
-                : "pointer-events-none absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.77vh] min-w-full border-0"
-            }
-          />
+          <>
+            <iframe
+              key={video.id}
+              ref={iframeRef}
+              title="Vídeo em destaque"
+              src={embedUrl(video.youtubeId)}
+              allow="autoplay; encrypted-media; picture-in-picture"
+              allowFullScreen
+              style={{ transform: `translate(-50%, -50%) rotate(${rotation}deg)` }}
+              className={
+                vertical
+                  ? "pointer-events-none absolute left-1/2 top-1/2 aspect-[9/16] h-full max-h-screen w-auto max-w-full border-0"
+                  : "pointer-events-none absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.77vh] min-w-full border-0"
+              }
+            />
+            <div
+              onClick={togglePlay}
+              aria-hidden="true"
+              className="absolute inset-0 z-10 cursor-pointer"
+            />
+          </>
         ) : (
           ready && (
             <div className="flex h-full w-full flex-col items-center justify-center gap-6 px-6 text-center">
@@ -115,7 +122,7 @@ function Index() {
         )}
 
         {video && (
-          <div className="absolute bottom-4 left-4 flex items-center gap-2">
+          <div className="absolute bottom-4 left-4 z-20 flex items-center gap-2">
             <button
               type="button"
               onClick={togglePlay}
@@ -163,7 +170,7 @@ function Index() {
 
         <Link
           to="/admin"
-          className="absolute bottom-4 right-4 rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90"
+          className="absolute bottom-4 right-4 z-20 rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90"
         >
           Painel
         </Link>

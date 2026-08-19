@@ -1,0 +1,58 @@
+export const VIDEOS_STORAGE_KEY = "banner-videos";
+
+export type VideoItem = {
+  id: string;
+  url: string;
+  youtubeId: string;
+};
+
+export function extractYouTubeId(url: string): string | null {
+  const patterns = [
+    /(?:youtube\.com\/watch\?(?:.*&)?v=)([\w-]{11})/,
+    /(?:youtu\.be\/)([\w-]{11})/,
+    /(?:youtube\.com\/(?:embed|shorts|live)\/)([\w-]{11})/,
+  ];
+  for (const p of patterns) {
+    const m = url.match(p);
+    if (m?.[1]) return m[1];
+  }
+  if (/^[\w-]{11}$/.test(url.trim())) return url.trim();
+  return null;
+}
+
+export function loadVideos(): VideoItem[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(VIDEOS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as VideoItem[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveVideos(videos: VideoItem[]) {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(VIDEOS_STORAGE_KEY, JSON.stringify(videos));
+}
+
+export function pickRandom(videos: VideoItem[]): VideoItem | null {
+  if (videos.length === 0) return null;
+  return videos[Math.floor(Math.random() * videos.length)] ?? null;
+}
+
+export function embedUrl(youtubeId: string) {
+  const params = new URLSearchParams({
+    autoplay: "1",
+    mute: "1",
+    controls: "0",
+    loop: "1",
+    playlist: youtubeId,
+    modestbranding: "1",
+    rel: "0",
+    playsinline: "1",
+    showinfo: "0",
+  });
+  return `https://www.youtube.com/embed/${youtubeId}?${params.toString()}`;
+}

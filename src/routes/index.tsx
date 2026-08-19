@@ -62,6 +62,10 @@ function Index() {
     setPlaying(true);
   };
 
+  const rotate = () => {
+    setRotation((r) => (r + 90) % 360);
+  };
+
   return (
     <main className="min-h-screen bg-background">
       <h1 className="sr-only">Banner de vídeos em tela cheia</h1>

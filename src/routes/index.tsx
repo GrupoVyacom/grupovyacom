@@ -141,6 +141,15 @@ function Index() {
               )}
               {vertical ? "Horizontal" : "Vertical"}
             </button>
+            <button
+              type="button"
+              onClick={rotate}
+              aria-label="Girar vídeo"
+              className="inline-flex items-center gap-2 rounded-md bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground backdrop-blur transition-opacity hover:opacity-90"
+            >
+              <RotateCw className="h-4 w-4" />
+              Girar
+            </button>
           </div>
         )}
 

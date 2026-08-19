@@ -123,7 +123,7 @@ function Index() {
               type="button"
               onClick={togglePlay}
               aria-label={playing ? "Pausar vídeo" : "Reproduzir vídeo"}
-              className="inline-flex items-center gap-2 rounded-md bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground backdrop-blur transition-opacity hover:opacity-90"
+              className="inline-flex items-center gap-2 rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90"
             >
               {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
               {playing ? "Pausar" : "Reproduzir"}
@@ -133,7 +133,7 @@ function Index() {
               onClick={next}
               disabled={videos.length < 2}
               aria-label="Próximo vídeo"
-              className="inline-flex items-center gap-2 rounded-md bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground backdrop-blur transition-opacity hover:opacity-90 disabled:opacity-40"
+              className="inline-flex items-center gap-2 rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90 disabled:opacity-40"
             >
               <SkipForward className="h-4 w-4" />
               Próximo
@@ -143,7 +143,7 @@ function Index() {
               onClick={() => setVertical((v) => !v)}
               aria-pressed={vertical}
               aria-label={vertical ? "Visualizar na horizontal" : "Visualizar na vertical"}
-              className="inline-flex items-center gap-2 rounded-md bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground backdrop-blur transition-opacity hover:opacity-90"
+              className="inline-flex items-center gap-2 rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90"
             >
               {vertical ? (
                 <RectangleHorizontal className="h-4 w-4" />
@@ -156,7 +156,7 @@ function Index() {
               type="button"
               onClick={rotate}
               aria-label="Girar vídeo"
-              className="inline-flex items-center gap-2 rounded-md bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground backdrop-blur transition-opacity hover:opacity-90"
+              className="inline-flex items-center gap-2 rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90"
             >
               <RotateCw className="h-4 w-4" />
               Girar
@@ -166,7 +166,7 @@ function Index() {
 
         <Link
           to="/admin"
-          className="absolute bottom-4 right-4 rounded-md bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground backdrop-blur transition-opacity hover:opacity-90"
+          className="absolute bottom-4 right-4 rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90"
         >
           Painel
         </Link>

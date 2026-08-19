@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pause, Play, SkipForward } from "lucide-react";
+import { Pause, Play, RectangleHorizontal, RectangleVertical, SkipForward } from "lucide-react";
 import { embedUrl, loadVideos, type VideoItem } from "@/lib/videos";
 
 export const Route = createFileRoute("/")({
@@ -29,6 +29,7 @@ function Index() {
   const [index, setIndex] = useState(0);
   const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(true);
+  const [vertical, setVertical] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
   useEffect(() => {
@@ -72,7 +73,11 @@ function Index() {
             src={embedUrl(video.youtubeId)}
             allow="autoplay; encrypted-media; picture-in-picture"
             allowFullScreen
-            className="pointer-events-none absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.77vh] min-w-full -translate-x-1/2 -translate-y-1/2 border-0"
+            className={
+              vertical
+                ? "pointer-events-none absolute left-1/2 top-1/2 h-screen w-[56.25vh] max-w-full -translate-x-1/2 -translate-y-1/2 border-0"
+                : "pointer-events-none absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.77vh] min-w-full -translate-x-1/2 -translate-y-1/2 border-0"
+            }
           />
         ) : (
           ready && (
@@ -115,6 +120,20 @@ function Index() {
             >
               <SkipForward className="h-4 w-4" />
               Próximo
+            </button>
+            <button
+              type="button"
+              onClick={() => setVertical((v) => !v)}
+              aria-pressed={vertical}
+              aria-label={vertical ? "Visualizar na horizontal" : "Visualizar na vertical"}
+              className="inline-flex items-center gap-2 rounded-md bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground backdrop-blur transition-opacity hover:opacity-90"
+            >
+              {vertical ? (
+                <RectangleHorizontal className="h-4 w-4" />
+              ) : (
+                <RectangleVertical className="h-4 w-4" />
+              )}
+              {vertical ? "Horizontal" : "Vertical"}
             </button>
           </div>
         )}

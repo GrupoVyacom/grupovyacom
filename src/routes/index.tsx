@@ -70,7 +70,7 @@ function Index() {
   return (
     <main className="min-h-screen bg-background">
       <h1 className="sr-only">Banner de vídeos em tela cheia</h1>
-      <section className="relative h-screen w-full overflow-hidden bg-foreground/95">
+      <section className="relative h-screen w-full overflow-hidden bg-background">
         {video ? (
           <iframe
             key={video.id}
@@ -90,15 +90,15 @@ function Index() {
           ready && (
             <div className="flex h-full w-full items-center justify-center px-6 text-center">
               <div className="max-w-md">
-                <p className="text-lg font-medium text-background">
+                <p className="text-lg font-medium text-foreground">
                   Nenhum vídeo cadastrado
                 </p>
-                <p className="mt-2 text-sm text-background/70">
+                <p className="mt-2 text-sm text-foreground/70">
                   Adicione links do YouTube no painel administrativo.
                 </p>
                 <Link
                   to="/admin"
-                  className="mt-6 inline-flex items-center justify-center rounded-md bg-background px-4 py-2 text-sm font-medium text-foreground transition-opacity hover:opacity-90"
+                  className="mt-6 inline-flex items-center justify-center rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
                 >
                   Abrir painel
                 </Link>
@@ -106,6 +106,16 @@ function Index() {
             </div>
           )
         )}
+
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
+          <div className="rounded-xl bg-background/90 p-6 shadow-lg backdrop-blur-sm">
+            <img
+              src={logoAsset.url}
+              alt="Grupo Vyacom"
+              className="max-h-[40vh] w-auto max-w-full object-contain"
+            />
+          </div>
+        </div>
 
         {video && (
           <div className="absolute bottom-4 left-4 flex items-center gap-2">

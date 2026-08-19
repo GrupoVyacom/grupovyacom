@@ -121,6 +121,20 @@ function Index() {
               <SkipForward className="h-4 w-4" />
               Próximo
             </button>
+            <button
+              type="button"
+              onClick={() => setVertical((v) => !v)}
+              aria-pressed={vertical}
+              aria-label={vertical ? "Visualizar na horizontal" : "Visualizar na vertical"}
+              className="inline-flex items-center gap-2 rounded-md bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground backdrop-blur transition-opacity hover:opacity-90"
+            >
+              {vertical ? (
+                <RectangleHorizontal className="h-4 w-4" />
+              ) : (
+                <RectangleVertical className="h-4 w-4" />
+              )}
+              {vertical ? "Horizontal" : "Vertical"}
+            </button>
           </div>
         )}
 

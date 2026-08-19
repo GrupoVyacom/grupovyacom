@@ -78,10 +78,11 @@ function Index() {
             src={embedUrl(video.youtubeId)}
             allow="autoplay; encrypted-media; picture-in-picture"
             allowFullScreen
+            style={{ transform: `translate(-50%, -50%) rotate(${rotation}deg)` }}
             className={
               vertical
-                ? "pointer-events-none absolute left-1/2 top-1/2 aspect-[9/16] h-full max-h-screen w-auto max-w-full -translate-x-1/2 -translate-y-1/2 border-0"
-                : "pointer-events-none absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.77vh] min-w-full -translate-x-1/2 -translate-y-1/2 border-0"
+                ? "pointer-events-none absolute left-1/2 top-1/2 aspect-[9/16] h-full max-h-screen w-auto max-w-full border-0"
+                : "pointer-events-none absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.77vh] min-w-full border-0"
             }
           />
         ) : (

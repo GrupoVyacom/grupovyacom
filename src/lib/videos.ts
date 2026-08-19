@@ -14,7 +14,7 @@ export function extractYouTubeId(url: string): string | null {
   ];
   for (const p of patterns) {
     const m = url.match(p);
-    if (m) return m[1];
+    if (m?.[1]) return m[1];
   }
   if (/^[\w-]{11}$/.test(url.trim())) return url.trim();
   return null;
@@ -39,7 +39,7 @@ export function saveVideos(videos: VideoItem[]) {
 
 export function pickRandom(videos: VideoItem[]): VideoItem | null {
   if (videos.length === 0) return null;
-  return videos[Math.floor(Math.random() * videos.length)];
+  return videos[Math.floor(Math.random() * videos.length)] ?? null;
 }
 
 export function embedUrl(youtubeId: string) {

@@ -43,17 +43,65 @@ function Index() {
 
   const video = videos[index] ?? null;
 
-  const command = useCallback((func: "playVideo" | "pauseVideo") => {
-    iframeRef.current?.contentWindow?.postMessage(
-      JSON.stringify({ event: "command", func, args: [] }),
-      "*",
-    );
-  }, []);
+  const command = useCallback(
+    (func: "playVideo" | "pauseVideo" | "seekTo", args: unknown[] = []) => {
+      iframeRef.current?.contentWindow?.postMessage(
+        JSON.stringify({ event: "command", func, args }),
+        "*",
+      );
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (!video) return;
+    setCurrentTime(0);
+    setDuration(0);
+
+    const onMessage = (e: MessageEvent) => {
+      if (typeof e.data !== "string") return;
+      if (!e.origin.includes("youtube.com")) return;
+      try {
+        const data = JSON.parse(e.data);
+        const info = data?.info;
+        if (!info) return;
+        if (typeof info.currentTime === "number") setCurrentTime(info.currentTime);
+        if (typeof info.duration === "number" && info.duration > 0)
+          setDuration(info.duration);
+        if (typeof info.playerState === "number") setPlaying(info.playerState === 1);
+      } catch {
+        /* ignore */
+      }
+    };
+
+    window.addEventListener("message", onMessage);
+    const interval = window.setInterval(() => {
+      iframeRef.current?.contentWindow?.postMessage(
+        JSON.stringify({ event: "listening", id: video.id }),
+        "*",
+      );
+    }, 500);
+
+    return () => {
+      window.removeEventListener("message", onMessage);
+      window.clearInterval(interval);
+    };
+  }, [video]);
 
   const togglePlay = () => {
     command(playing ? "pauseVideo" : "playVideo");
     setPlaying((p) => !p);
   };
+
+  const seek = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!duration) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
+    const time = ratio * duration;
+    command("seekTo", [time, true]);
+    setCurrentTime(time);
+  };
+
 
   const next = () => {
     if (videos.length < 2) return;

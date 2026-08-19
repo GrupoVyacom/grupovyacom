@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pause, Play, RectangleHorizontal, RectangleVertical, SkipForward } from "lucide-react";
+import { Pause, Play, RectangleHorizontal, RectangleVertical, RotateCw, SkipForward } from "lucide-react";
 import { embedUrl, loadVideos, type VideoItem } from "@/lib/videos";
 
 export const Route = createFileRoute("/")({
@@ -30,6 +30,7 @@ function Index() {
   const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(true);
   const [vertical, setVertical] = useState(false);
+  const [rotation, setRotation] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
   useEffect(() => {
@@ -61,6 +62,10 @@ function Index() {
     setPlaying(true);
   };
 
+  const rotate = () => {
+    setRotation((r) => (r + 90) % 360);
+  };
+
   return (
     <main className="min-h-screen bg-background">
       <h1 className="sr-only">Banner de vídeos em tela cheia</h1>
@@ -73,10 +78,11 @@ function Index() {
             src={embedUrl(video.youtubeId)}
             allow="autoplay; encrypted-media; picture-in-picture"
             allowFullScreen
+            style={{ transform: `translate(-50%, -50%) rotate(${rotation}deg)` }}
             className={
               vertical
-                ? "pointer-events-none absolute left-1/2 top-1/2 aspect-[9/16] h-full max-h-screen w-auto max-w-full -translate-x-1/2 -translate-y-1/2 border-0"
-                : "pointer-events-none absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.77vh] min-w-full -translate-x-1/2 -translate-y-1/2 border-0"
+                ? "pointer-events-none absolute left-1/2 top-1/2 aspect-[9/16] h-full max-h-screen w-auto max-w-full border-0"
+                : "pointer-events-none absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.77vh] min-w-full border-0"
             }
           />
         ) : (
@@ -134,6 +140,15 @@ function Index() {
                 <RectangleVertical className="h-4 w-4" />
               )}
               {vertical ? "Horizontal" : "Vertical"}
+            </button>
+            <button
+              type="button"
+              onClick={rotate}
+              aria-label="Girar vídeo"
+              className="inline-flex items-center gap-2 rounded-md bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground backdrop-blur transition-opacity hover:opacity-90"
+            >
+              <RotateCw className="h-4 w-4" />
+              Girar
             </button>
           </div>
         )}

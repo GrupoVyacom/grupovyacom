@@ -30,6 +30,7 @@ function Index() {
   const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(true);
   const [vertical, setVertical] = useState(false);
+  const [rotation, setRotation] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
   useEffect(() => {

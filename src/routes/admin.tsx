@@ -44,6 +44,10 @@ function Admin() {
   const [videos, setVideos] = useState<VideoItem[]>([]);
   const [url, setUrl] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [media, setMedia] = useState<MediaItem[]>([]);
+  const [mediaError, setMediaError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
 
   useEffect(() => {
     setVideos(loadVideos());

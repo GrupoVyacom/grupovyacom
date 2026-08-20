@@ -11,7 +11,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Banner full screen que exibe aleatoriamente vídeos do YouTube cadastrados no painel administrativo.",
+          "Banner full screen que exibe sequencialmente vídeos do YouTube cadastrados no painel administrativo.",
       },
       { property: "og:title", content: "Banner de Vídeos em Tela Cheia" },
       {

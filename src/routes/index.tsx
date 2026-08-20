@@ -44,6 +44,7 @@ function Index() {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const advancedRef = useRef(false);
 
 
   useEffect(() => {

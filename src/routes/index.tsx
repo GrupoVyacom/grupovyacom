@@ -76,6 +76,7 @@ function Index() {
     if (!video) return;
     setCurrentTime(0);
     setDuration(0);
+    advancedRef.current = false;
 
     const onMessage = (e: MessageEvent) => {
       if (typeof e.data !== "string") return;

@@ -139,7 +139,7 @@ function Index() {
               key={video.id}
               ref={iframeRef}
               title="Vídeo em destaque"
-              src={embedUrl(video.youtubeId)}
+              src={embedUrl(video.youtubeId, videos.length < 2)}
               allow="autoplay; encrypted-media; picture-in-picture"
               allowFullScreen
               style={{ transform: `translate(-50%, -50%) rotate(${rotation}deg)` }}

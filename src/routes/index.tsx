@@ -44,6 +44,7 @@ function Index() {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const advancedRef = useRef(false);
 
 
   useEffect(() => {
@@ -75,6 +76,7 @@ function Index() {
     if (!video) return;
     setCurrentTime(0);
     setDuration(0);
+    advancedRef.current = false;
 
     const onMessage = (e: MessageEvent) => {
       if (typeof e.data !== "string") return;
@@ -88,9 +90,16 @@ function Index() {
           setDuration(info.duration);
         if (typeof info.playerState === "number") {
           setPlaying(info.playerState === 1);
-          if (info.playerState === 0) {
-            next();
-          }
+        }
+        const ended =
+          info.playerState === 0 ||
+          (typeof info.duration === "number" &&
+            info.duration > 0 &&
+            typeof info.currentTime === "number" &&
+            info.currentTime >= info.duration - 0.4);
+        if (ended && !advancedRef.current) {
+          advancedRef.current = true;
+          next();
         }
       } catch {
         /* ignore */
@@ -139,7 +148,7 @@ function Index() {
               key={video.id}
               ref={iframeRef}
               title="Vídeo em destaque"
-              src={embedUrl(video.youtubeId)}
+              src={embedUrl(video.youtubeId, videos.length < 2)}
               allow="autoplay; encrypted-media; picture-in-picture"
               allowFullScreen
               style={{ transform: `translate(-50%, -50%) rotate(${rotation}deg)` }}

@@ -42,18 +42,21 @@ export function pickRandom(videos: VideoItem[]): VideoItem | null {
   return videos[Math.floor(Math.random() * videos.length)] ?? null;
 }
 
-export function embedUrl(youtubeId: string) {
+export function embedUrl(youtubeId: string, loop = false) {
   const params = new URLSearchParams({
     enablejsapi: "1",
     autoplay: "1",
     mute: "1",
     controls: "0",
-    loop: "1",
-    playlist: youtubeId,
     modestbranding: "1",
     rel: "0",
     playsinline: "1",
     showinfo: "0",
   });
+  if (loop) {
+    params.set("loop", "1");
+    params.set("playlist", youtubeId);
+  }
   return `https://www.youtube.com/embed/${youtubeId}?${params.toString()}`;
 }
+

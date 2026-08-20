@@ -88,9 +88,16 @@ function Index() {
           setDuration(info.duration);
         if (typeof info.playerState === "number") {
           setPlaying(info.playerState === 1);
-          if (info.playerState === 0) {
-            next();
-          }
+        }
+        const ended =
+          info.playerState === 0 ||
+          (typeof info.duration === "number" &&
+            info.duration > 0 &&
+            typeof info.currentTime === "number" &&
+            info.currentTime >= info.duration - 0.4);
+        if (ended && !advancedRef.current) {
+          advancedRef.current = true;
+          next();
         }
       } catch {
         /* ignore */

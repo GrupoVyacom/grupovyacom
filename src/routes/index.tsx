@@ -11,12 +11,12 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Banner full screen que exibe aleatoriamente vídeos do YouTube cadastrados no painel administrativo.",
+          "Banner full screen que exibe sequencialmente vídeos do YouTube cadastrados no painel administrativo.",
       },
       { property: "og:title", content: "Banner de Vídeos em Tela Cheia" },
       {
         property: "og:description",
-        content: "Exibição randômica de vídeos do YouTube em formato full screen.",
+        content: "Exibição sequencial de vídeos do YouTube em formato full screen.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -65,6 +65,12 @@ function Index() {
     [],
   );
 
+  const next = useCallback(() => {
+    if (videos.length < 2) return;
+    setIndex((i) => (i + 1) % videos.length);
+    setPlaying(true);
+  }, [videos.length]);
+
   useEffect(() => {
     if (!video) return;
     setCurrentTime(0);
@@ -80,7 +86,12 @@ function Index() {
         if (typeof info.currentTime === "number") setCurrentTime(info.currentTime);
         if (typeof info.duration === "number" && info.duration > 0)
           setDuration(info.duration);
-        if (typeof info.playerState === "number") setPlaying(info.playerState === 1);
+        if (typeof info.playerState === "number") {
+          setPlaying(info.playerState === 1);
+          if (info.playerState === 0) {
+            next();
+          }
+        }
       } catch {
         /* ignore */
       }
@@ -98,7 +109,7 @@ function Index() {
       window.removeEventListener("message", onMessage);
       window.clearInterval(interval);
     };
-  }, [video]);
+  }, [video, next]);
 
   const togglePlay = () => {
     command(playing ? "pauseVideo" : "playVideo");
@@ -112,15 +123,6 @@ function Index() {
     const time = ratio * duration;
     command("seekTo", [time, true]);
     setCurrentTime(time);
-  };
-
-
-  const next = () => {
-    if (videos.length < 2) return;
-    let n = index;
-    while (n === index) n = Math.floor(Math.random() * videos.length);
-    setIndex(n);
-    setPlaying(true);
   };
 
   const rotate = () => {

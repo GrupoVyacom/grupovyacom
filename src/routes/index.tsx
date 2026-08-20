@@ -16,7 +16,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Banner de Vídeos em Tela Cheia" },
       {
         property: "og:description",
-        content: "Exibição randômica de vídeos do YouTube em formato full screen.",
+        content: "Exibição sequencial de vídeos do YouTube em formato full screen.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

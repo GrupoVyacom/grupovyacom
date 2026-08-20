@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -8,6 +9,16 @@ import {
   saveVideos,
   type VideoItem,
 } from "@/lib/videos";
+import {
+  MAX_MEDIA_SIZE,
+  formatSize,
+  isAcceptedMedia,
+  loadMedia,
+  readFileAsDataUrl,
+  saveMedia,
+  type MediaItem,
+} from "@/lib/media";
+
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -33,6 +44,10 @@ function Admin() {
   const [videos, setVideos] = useState<VideoItem[]>([]);
   const [url, setUrl] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [media, setMedia] = useState<MediaItem[]>([]);
+  const [mediaError, setMediaError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
 
   useEffect(() => {
     setVideos(loadVideos());

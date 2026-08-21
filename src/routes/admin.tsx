@@ -51,7 +51,45 @@ function Admin() {
 
   useEffect(() => {
     setVideos(loadVideos());
+    setMedia(loadMedia());
   }, []);
+
+  function updateMedia(next: MediaItem[]) {
+    setMedia(next);
+    try {
+      saveMedia(next);
+    } catch {
+      setMediaError("Não foi possível salvar: arquivo grande demais para o navegador.");
+    }
+  }
+
+  async function onFiles(files: FileList | null) {
+    if (!files?.length) return;
+    const accepted: MediaItem[] = [];
+    let err: string | null = null;
+    for (const file of Array.from(files)) {
+      const type = isAcceptedMedia(file);
+      if (!type) {
+        err = "Apenas imagens (JPG, PNG, WEBP…) e arquivos PDF são aceitos.";
+        continue;
+      }
+      if (file.size > MAX_MEDIA_SIZE) {
+        err = `"${file.name}" excede o limite de ${formatSize(MAX_MEDIA_SIZE)}.`;
+        continue;
+      }
+      accepted.push({
+        id: crypto.randomUUID(),
+        name: file.name,
+        type,
+        size: file.size,
+        dataUrl: await readFileAsDataUrl(file),
+      });
+    }
+    setMediaError(err);
+    if (accepted.length) updateMedia([...media, ...accepted]);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }
+
 
   function update(next: VideoItem[]) {
     setVideos(next);
@@ -134,7 +172,83 @@ function Admin() {
             </li>
           )}
         </ul>
+
+        <section className="mt-12">
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">
+            Imagens e PDFs
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Campo exclusivo para arquivos: envie imagens (JPG, PNG, WEBP, GIF) ou
+            documentos PDF de até {formatSize(MAX_MEDIA_SIZE)} cada.
+          </p>
+
+          <div className="mt-4">
+            <label
+              htmlFor="media-upload"
+              className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-card p-8 text-center transition-colors hover:bg-accent"
+            >
+              <FileText className="h-6 w-6 text-muted-foreground" />
+              <span className="text-sm font-medium text-card-foreground">
+                Selecionar imagens ou PDFs
+              </span>
+              <span className="text-xs text-muted-foreground">
+                Somente arquivos de imagem e PDF são aceitos
+              </span>
+            </label>
+            <input
+              id="media-upload"
+              ref={fileInputRef}
+              type="file"
+              multiple
+              accept="image/*,application/pdf,.pdf"
+              className="sr-only"
+              onChange={(e) => onFiles(e.target.files)}
+            />
+          </div>
+          {mediaError && <p className="mt-2 text-sm text-destructive">{mediaError}</p>}
+
+          <ul className="mt-6 space-y-3">
+            {media.map((m) => (
+              <li
+                key={m.id}
+                className="flex items-center gap-3 rounded-lg border border-border bg-card p-3"
+              >
+                {m.type === "image" ? (
+                  <img
+                    src={m.dataUrl}
+                    alt={m.name}
+                    loading="lazy"
+                    className="h-12 w-20 rounded object-cover"
+                  />
+                ) : (
+                  <span className="flex h-12 w-20 items-center justify-center rounded bg-muted">
+                    <FileText className="h-5 w-5 text-muted-foreground" />
+                  </span>
+                )}
+                <span className="flex-1 truncate text-sm text-card-foreground">
+                  {m.name}
+                  <span className="ml-2 text-xs text-muted-foreground">
+                    {m.type === "pdf" ? "PDF" : "Imagem"} · {formatSize(m.size)}
+                  </span>
+                </span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => updateMedia(media.filter((i) => i.id !== m.id))}
+                >
+                  Remover
+                </Button>
+              </li>
+            ))}
+            {media.length === 0 && (
+              <li className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+                Nenhum arquivo enviado ainda.
+              </li>
+            )}
+          </ul>
+        </section>
       </div>
     </main>
   );
 }
+

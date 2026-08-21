@@ -51,7 +51,45 @@ function Admin() {
 
   useEffect(() => {
     setVideos(loadVideos());
+    setMedia(loadMedia());
   }, []);
+
+  function updateMedia(next: MediaItem[]) {
+    setMedia(next);
+    try {
+      saveMedia(next);
+    } catch {
+      setMediaError("Não foi possível salvar: arquivo grande demais para o navegador.");
+    }
+  }
+
+  async function onFiles(files: FileList | null) {
+    if (!files?.length) return;
+    const accepted: MediaItem[] = [];
+    let err: string | null = null;
+    for (const file of Array.from(files)) {
+      const type = isAcceptedMedia(file);
+      if (!type) {
+        err = "Apenas imagens (JPG, PNG, WEBP…) e arquivos PDF são aceitos.";
+        continue;
+      }
+      if (file.size > MAX_MEDIA_SIZE) {
+        err = `"${file.name}" excede o limite de ${formatSize(MAX_MEDIA_SIZE)}.`;
+        continue;
+      }
+      accepted.push({
+        id: crypto.randomUUID(),
+        name: file.name,
+        type,
+        size: file.size,
+        dataUrl: await readFileAsDataUrl(file),
+      });
+    }
+    setMediaError(err);
+    if (accepted.length) updateMedia([...media, ...accepted]);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }
+
 
   function update(next: VideoItem[]) {
     setVideos(next);

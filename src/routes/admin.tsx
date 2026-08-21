@@ -121,10 +121,12 @@ function Admin() {
           </h1>
           <Link
             to="/"
-            className="text-sm font-medium text-muted-foreground hover:text-foreground"
+            reloadDocument
+            className="inline-flex shrink-0 items-center justify-center rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
           >
             Ver site
           </Link>
+
         </div>
         <p className="mt-2 text-sm text-muted-foreground">
           Adicione links de vídeos do YouTube. O banner exibe um deles de forma

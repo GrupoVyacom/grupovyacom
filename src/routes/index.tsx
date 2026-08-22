@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pause, Play, RectangleHorizontal, RectangleVertical, RotateCw, SkipForward } from "lucide-react";
 import { embedUrl, loadVideos, type VideoItem } from "@/lib/videos";
+import { loadMedia, type MediaItem } from "@/lib/media";
 import logoAsset from "@/assets/grupo_vyacom.png.asset.json";
 
 export const Route = createFileRoute("/")({
@@ -11,12 +12,12 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Banner full screen que exibe sequencialmente vídeos do YouTube cadastrados no painel administrativo.",
+          "Banner full screen que exibe sequencialmente vídeos do YouTube, imagens e PDFs cadastrados no painel administrativo.",
       },
       { property: "og:title", content: "Banner de Vídeos em Tela Cheia" },
       {
         property: "og:description",
-        content: "Exibição sequencial de vídeos do YouTube em formato full screen.",
+        content: "Exibição sequencial de vídeos, imagens e PDFs em formato full screen.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -24,6 +25,12 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
+
+const IMAGE_DURATION = 8; // segundos
+
+type Slide =
+  | { kind: "video"; id: string; video: VideoItem }
+  | { kind: "media"; id: string; media: MediaItem };
 
 function formatTime(seconds: number) {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -34,8 +41,7 @@ function formatTime(seconds: number) {
 }
 
 function Index() {
-
-  const [videos, setVideos] = useState<VideoItem[]>([]);
+  const [slides, setSlides] = useState<Slide[]>([]);
   const [index, setIndex] = useState(0);
   const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(true);
@@ -46,15 +52,20 @@ function Index() {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const advancedRef = useRef(false);
 
-
   useEffect(() => {
-    const list = loadVideos();
-    setVideos(list);
+    const videos = loadVideos();
+    const media = loadMedia();
+    const list: Slide[] = [
+      ...videos.map((v) => ({ kind: "video" as const, id: v.id, video: v })),
+      ...media.map((m) => ({ kind: "media" as const, id: m.id, media: m })),
+    ];
+    setSlides(list);
     setIndex(list.length ? Math.floor(Math.random() * list.length) : 0);
     setReady(true);
   }, []);
 
-  const video = videos[index] ?? null;
+  const slide = slides[index] ?? null;
+  const videoCount = slides.filter((s) => s.kind === "video").length;
 
   const command = useCallback(
     (func: "playVideo" | "pauseVideo" | "seekTo", args: unknown[] = []) => {
@@ -67,13 +78,14 @@ function Index() {
   );
 
   const next = useCallback(() => {
-    if (videos.length < 2) return;
-    setIndex((i) => (i + 1) % videos.length);
+    if (slides.length < 2) return;
+    setIndex((i) => (i + 1) % slides.length);
     setPlaying(true);
-  }, [videos.length]);
+  }, [slides.length]);
 
+  // Vídeo: progresso e avanço automático
   useEffect(() => {
-    if (!video) return;
+    if (!slide || slide.kind !== "video") return;
     setCurrentTime(0);
     setDuration(0);
     advancedRef.current = false;
@@ -109,7 +121,7 @@ function Index() {
     window.addEventListener("message", onMessage);
     const interval = window.setInterval(() => {
       iframeRef.current?.contentWindow?.postMessage(
-        JSON.stringify({ event: "listening", id: video.id }),
+        JSON.stringify({ event: "listening", id: slide.id }),
         "*",
       );
     }, 500);
@@ -118,10 +130,28 @@ function Index() {
       window.removeEventListener("message", onMessage);
       window.clearInterval(interval);
     };
-  }, [video, next]);
+  }, [slide, next]);
+
+  // Imagem/PDF: temporizador
+  useEffect(() => {
+    if (!slide || slide.kind !== "media") return;
+    setCurrentTime(0);
+    setDuration(IMAGE_DURATION);
+    if (!playing) return;
+    const interval = window.setInterval(() => {
+      setCurrentTime((t) => {
+        if (t + 0.25 >= IMAGE_DURATION) {
+          next();
+          return 0;
+        }
+        return t + 0.25;
+      });
+    }, 250);
+    return () => window.clearInterval(interval);
+  }, [slide, playing, next]);
 
   const togglePlay = () => {
-    command(playing ? "pauseVideo" : "playVideo");
+    if (slide?.kind === "video") command(playing ? "pauseVideo" : "playVideo");
     setPlaying((p) => !p);
   };
 
@@ -130,7 +160,7 @@ function Index() {
     const rect = e.currentTarget.getBoundingClientRect();
     const ratio = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
     const time = ratio * duration;
-    command("seekTo", [time, true]);
+    if (slide?.kind === "video") command("seekTo", [time, true]);
     setCurrentTime(time);
   };
 
@@ -142,22 +172,40 @@ function Index() {
     <main className="min-h-screen bg-background">
       <h1 className="sr-only">Banner de vídeos em tela cheia</h1>
       <section className="relative h-screen w-full overflow-hidden bg-background">
-        {video ? (
+        {slide ? (
           <>
-            <iframe
-              key={video.id}
-              ref={iframeRef}
-              title="Vídeo em destaque"
-              src={embedUrl(video.youtubeId, videos.length < 2)}
-              allow="autoplay; encrypted-media; picture-in-picture"
-              allowFullScreen
-              style={{ transform: `translate(-50%, -50%) rotate(${rotation}deg)` }}
-              className={
-                vertical
-                  ? "pointer-events-none absolute left-1/2 top-1/2 aspect-[9/16] h-full max-h-screen w-auto max-w-full border-0"
-                  : "pointer-events-none absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.77vh] min-w-full border-0"
-              }
-            />
+            {slide.kind === "video" ? (
+              <iframe
+                key={slide.id}
+                ref={iframeRef}
+                title="Vídeo em destaque"
+                src={embedUrl(slide.video.youtubeId, videoCount < 2 && slides.length < 2)}
+                allow="autoplay; encrypted-media; picture-in-picture"
+                allowFullScreen
+                style={{ transform: `translate(-50%, -50%) rotate(${rotation}deg)` }}
+                className={
+                  vertical
+                    ? "pointer-events-none absolute left-1/2 top-1/2 aspect-[9/16] h-full max-h-screen w-auto max-w-full border-0"
+                    : "pointer-events-none absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.77vh] min-w-full border-0"
+                }
+              />
+            ) : slide.media.type === "image" ? (
+              <img
+                key={slide.id}
+                src={slide.media.dataUrl}
+                alt={slide.media.name}
+                style={{ transform: `translate(-50%, -50%) rotate(${rotation}deg)` }}
+                className="absolute left-1/2 top-1/2 max-h-screen max-w-full object-contain"
+              />
+            ) : (
+              <iframe
+                key={slide.id}
+                title={slide.media.name}
+                src={slide.media.dataUrl}
+                style={{ transform: `translate(-50%, -50%) rotate(${rotation}deg)` }}
+                className="absolute left-1/2 top-1/2 h-screen w-full border-0"
+              />
+            )}
             <div
               onClick={togglePlay}
               aria-hidden="true"
@@ -176,10 +224,10 @@ function Index() {
               </div>
               <div className="max-w-md">
                 <p className="text-lg font-medium text-foreground">
-                  Nenhum vídeo cadastrado
+                  Nenhum conteúdo cadastrado
                 </p>
                 <p className="mt-2 text-sm text-foreground/70">
-                  Adicione links do YouTube no painel administrativo.
+                  Adicione links do YouTube, imagens ou PDFs no painel administrativo.
                 </p>
                 <Link
                   to="/admin"
@@ -192,7 +240,7 @@ function Index() {
           )
         )}
 
-        {video && (
+        {slide && (
           <div className="absolute bottom-14 left-4 right-4 z-20 flex items-center gap-3">
             <span className="w-12 text-right text-xs font-medium text-background/90 tabular-nums drop-shadow">
               {formatTime(currentTime)}
@@ -200,7 +248,7 @@ function Index() {
             <div
               onClick={seek}
               role="progressbar"
-              aria-label="Progresso do vídeo"
+              aria-label="Progresso do conteúdo"
               aria-valuemin={0}
               aria-valuemax={Math.round(duration)}
               aria-valuenow={Math.round(currentTime)}
@@ -219,13 +267,12 @@ function Index() {
           </div>
         )}
 
-        {video && (
+        {slide && (
           <div className="absolute bottom-4 left-4 z-20 flex items-center gap-2">
-
             <button
               type="button"
               onClick={togglePlay}
-              aria-label={playing ? "Pausar vídeo" : "Reproduzir vídeo"}
+              aria-label={playing ? "Pausar" : "Reproduzir"}
               className="inline-flex items-center gap-2 rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90"
             >
               {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
@@ -234,8 +281,8 @@ function Index() {
             <button
               type="button"
               onClick={next}
-              disabled={videos.length < 2}
-              aria-label="Próximo vídeo"
+              disabled={slides.length < 2}
+              aria-label="Próximo"
               className="inline-flex items-center gap-2 rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90 disabled:opacity-40"
             >
               <SkipForward className="h-4 w-4" />
@@ -258,7 +305,7 @@ function Index() {
             <button
               type="button"
               onClick={rotate}
-              aria-label="Girar vídeo"
+              aria-label="Girar"
               className="inline-flex items-center gap-2 rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90"
             >
               <RotateCw className="h-4 w-4" />

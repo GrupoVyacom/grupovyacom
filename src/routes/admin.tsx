@@ -260,10 +260,36 @@ function Admin() {
                 <span className="flex-1 truncate text-sm text-card-foreground">
                   {m.name}
                   <span className="ml-2 text-xs text-muted-foreground">
-                    {m.type === "pdf" ? "PDF" : "Imagem"} · {formatSize(m.size)} ·{" "}
-                    {m.duration ?? DEFAULT_MEDIA_DURATION}s
+                    {m.type === "pdf" ? "PDF" : "Imagem"} · {formatSize(m.size)}
                   </span>
                 </span>
+                <div className="flex shrink-0 items-center gap-1">
+                  <Input
+                    type="number"
+                    min={1}
+                    max={3600}
+                    aria-label={`Tempo de exibição de ${m.name}`}
+                    value={String(m.duration ?? DEFAULT_MEDIA_DURATION)}
+                    onChange={(e) => {
+                      const v = Number(e.target.value);
+                      updateMedia(
+                        media.map((i) =>
+                          i.id === m.id
+                            ? {
+                                ...i,
+                                duration:
+                                  Number.isFinite(v) && v > 0
+                                    ? Math.min(Math.round(v), 3600)
+                                    : DEFAULT_MEDIA_DURATION,
+                              }
+                            : i,
+                        ),
+                      );
+                    }}
+                    className="h-8 w-20"
+                  />
+                  <span className="text-xs text-muted-foreground">seg</span>
+                </div>
                 <Button
                   variant="ghost"
                   size="sm"

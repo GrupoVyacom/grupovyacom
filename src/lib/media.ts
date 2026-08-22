@@ -6,7 +6,10 @@ export type MediaItem = {
   type: "image" | "pdf";
   dataUrl: string;
   size: number;
+  duration?: number; // segundos de exibição
 };
+
+export const DEFAULT_MEDIA_DURATION = 8;
 
 export const MAX_MEDIA_SIZE = 4 * 1024 * 1024; // 4MB
 

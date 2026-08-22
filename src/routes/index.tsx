@@ -26,7 +26,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const IMAGE_DURATION = 8; // segundos
+
 
 type Slide =
   | { kind: "video"; id: string; video: VideoItem }
@@ -136,11 +136,12 @@ function Index() {
   useEffect(() => {
     if (!slide || slide.kind !== "media") return;
     setCurrentTime(0);
-    setDuration(IMAGE_DURATION);
+    const total = slide.media.duration ?? DEFAULT_MEDIA_DURATION;
+    setDuration(total);
     if (!playing) return;
     const interval = window.setInterval(() => {
       setCurrentTime((t) => {
-        if (t + 0.25 >= IMAGE_DURATION) {
+        if (t + 0.25 >= total) {
           next();
           return 0;
         }

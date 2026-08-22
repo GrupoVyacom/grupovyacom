@@ -10,6 +10,7 @@ import {
   type VideoItem,
 } from "@/lib/videos";
 import {
+  DEFAULT_MEDIA_DURATION,
   MAX_MEDIA_SIZE,
   formatSize,
   isAcceptedMedia,
@@ -46,6 +47,7 @@ function Admin() {
   const [error, setError] = useState<string | null>(null);
   const [media, setMedia] = useState<MediaItem[]>([]);
   const [mediaError, setMediaError] = useState<string | null>(null);
+  const [mediaDuration, setMediaDuration] = useState(String(DEFAULT_MEDIA_DURATION));
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
 
@@ -65,6 +67,11 @@ function Admin() {
 
   async function onFiles(files: FileList | null) {
     if (!files?.length) return;
+    const parsedDuration = Number(mediaDuration);
+    const seconds =
+      Number.isFinite(parsedDuration) && parsedDuration > 0
+        ? Math.min(Math.round(parsedDuration), 3600)
+        : DEFAULT_MEDIA_DURATION;
     const accepted: MediaItem[] = [];
     let err: string | null = null;
     for (const file of Array.from(files)) {
@@ -82,6 +89,7 @@ function Admin() {
         name: file.name,
         type,
         size: file.size,
+        duration: seconds,
         dataUrl: await readFileAsDataUrl(file),
       });
     }
@@ -184,7 +192,7 @@ function Admin() {
             documentos PDF de até {formatSize(MAX_MEDIA_SIZE)} cada.
           </p>
 
-          <div className="mt-4">
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-stretch">
             <label
               htmlFor="media-upload"
               className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-card p-8 text-center transition-colors hover:bg-accent"
@@ -197,6 +205,28 @@ function Admin() {
                 Somente arquivos de imagem e PDF são aceitos
               </span>
             </label>
+            <div className="flex flex-col justify-center gap-2 rounded-lg border border-border bg-card p-4 sm:w-56">
+              <label
+                htmlFor="media-duration"
+                className="text-sm font-medium text-card-foreground"
+              >
+                Tempo de exibição
+              </label>
+              <div className="flex items-center gap-2">
+                <Input
+                  id="media-duration"
+                  type="number"
+                  min={1}
+                  max={3600}
+                  value={mediaDuration}
+                  onChange={(e) => setMediaDuration(e.target.value)}
+                />
+                <span className="text-sm text-muted-foreground">seg</span>
+              </div>
+              <span className="text-xs text-muted-foreground">
+                Aplicado aos arquivos enviados em seguida.
+              </span>
+            </div>
             <input
               id="media-upload"
               ref={fileInputRef}
@@ -230,7 +260,8 @@ function Admin() {
                 <span className="flex-1 truncate text-sm text-card-foreground">
                   {m.name}
                   <span className="ml-2 text-xs text-muted-foreground">
-                    {m.type === "pdf" ? "PDF" : "Imagem"} · {formatSize(m.size)}
+                    {m.type === "pdf" ? "PDF" : "Imagem"} · {formatSize(m.size)} ·{" "}
+                    {m.duration ?? DEFAULT_MEDIA_DURATION}s
                   </span>
                 </span>
                 <Button

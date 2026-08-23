@@ -231,7 +231,7 @@ function Index() {
                   alt={slide.media.name}
                   decoding="sync"
                   loading="eager"
-                  style={{ imageRendering: "high-quality" }}
+                  style={{ imageRendering: "auto" }}
                   className="absolute inset-0 h-full w-full object-cover"
                 />
               ) : (

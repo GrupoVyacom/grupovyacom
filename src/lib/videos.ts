@@ -52,6 +52,9 @@ export function embedUrl(youtubeId: string, loop = false) {
     rel: "0",
     playsinline: "1",
     showinfo: "0",
+    // Solicita a maior definição disponível
+    hd: "1",
+    vq: "hd2160",
   });
   if (loop) {
     params.set("loop", "1");
@@ -59,4 +62,5 @@ export function embedUrl(youtubeId: string, loop = false) {
   }
   return `https://www.youtube.com/embed/${youtubeId}?${params.toString()}`;
 }
+
 

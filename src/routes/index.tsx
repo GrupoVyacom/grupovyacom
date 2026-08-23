@@ -165,6 +165,10 @@ function Index() {
     setCurrentTime(time);
   };
 
+  const swapped = rotation % 180 !== 0;
+  const boxW = swapped ? "100vh" : "100vw";
+  const boxH = swapped ? "100vw" : "100vh";
+
   const rotate = () => {
     setRotation((r) => (r + 90) % 360);
   };

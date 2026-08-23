@@ -4,14 +4,18 @@ export type MediaItem = {
   id: string;
   name: string;
   type: "image" | "pdf";
-  dataUrl: string;
+  /** Data URL legado (arquivos antigos, já salvos no localStorage). */
+  dataUrl?: string;
+  /** Quando presente, o arquivo original está guardado no IndexedDB sem compressão. */
+  blobKey?: string;
   size: number;
   duration?: number; // segundos de exibição
 };
 
 export const DEFAULT_MEDIA_DURATION = 8;
 
-export const MAX_MEDIA_SIZE = 4 * 1024 * 1024; // 4MB
+/** Arquivos originais ficam no IndexedDB, então aceitamos alta resolução. */
+export const MAX_MEDIA_SIZE = 200 * 1024 * 1024; // 200MB
 
 export function isAcceptedMedia(file: File): "image" | "pdf" | null {
   if (file.type.startsWith("image/")) return "image";
@@ -26,6 +30,62 @@ export function readFileAsDataUrl(file: File): Promise<string> {
     reader.onerror = () => reject(reader.error);
     reader.readAsDataURL(file);
   });
+}
+
+const DB_NAME = "banner-media-db";
+const STORE = "files";
+
+function openDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function tx<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+  return openDb().then(
+    (db) =>
+      new Promise<T>((resolve, reject) => {
+        const store = db.transaction(STORE, mode).objectStore(STORE);
+        const req = run(store);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      }),
+  );
+}
+
+export async function putMediaBlob(key: string, blob: Blob) {
+  await tx("readwrite", (s) => s.put(blob, key));
+}
+
+export async function getMediaBlob(key: string): Promise<Blob | null> {
+  try {
+    return (await tx<Blob | undefined>("readonly", (s) => s.get(key))) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function deleteMediaBlob(key: string) {
+  try {
+    await tx("readwrite", (s) => s.delete(key));
+  } catch {
+    /* ignora */
+  }
+}
+
+/** Retorna uma URL utilizável para exibir o arquivo na resolução original. */
+export async function getMediaUrl(item: MediaItem): Promise<string | null> {
+  if (item.blobKey) {
+    const blob = await getMediaBlob(item.blobKey);
+    if (blob) return URL.createObjectURL(blob);
+  }
+  return item.dataUrl ?? null;
 }
 
 export function loadMedia(): MediaItem[] {

@@ -165,6 +165,10 @@ function Index() {
     setCurrentTime(time);
   };
 
+  const swapped = rotation % 180 !== 0;
+  const boxW = swapped ? "100vh" : "100vw";
+  const boxH = swapped ? "100vw" : "100vh";
+
   const rotate = () => {
     setRotation((r) => (r + 90) % 360);
   };
@@ -175,38 +179,45 @@ function Index() {
       <section className="relative h-screen w-full overflow-hidden bg-background">
         {slide ? (
           <>
-            {slide.kind === "video" ? (
-              <iframe
-                key={slide.id}
-                ref={iframeRef}
-                title="Vídeo em destaque"
-                src={embedUrl(slide.video.youtubeId, videoCount < 2 && slides.length < 2)}
-                allow="autoplay; encrypted-media; picture-in-picture"
-                allowFullScreen
-                style={{ transform: `translate(-50%, -50%) rotate(${rotation}deg)` }}
-                className={
-                  vertical
-                    ? "pointer-events-none absolute left-1/2 top-1/2 aspect-[9/16] h-full max-h-screen w-auto max-w-full border-0"
-                    : "pointer-events-none absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.77vh] min-w-full border-0"
-                }
-              />
-            ) : slide.media.type === "image" ? (
-              <img
-                key={slide.id}
-                src={slide.media.dataUrl}
-                alt={slide.media.name}
-                style={{ transform: `translate(-50%, -50%) rotate(${rotation}deg)` }}
-                className="absolute left-1/2 top-1/2 max-h-screen max-w-full object-contain"
-              />
-            ) : (
-              <iframe
-                key={slide.id}
-                title={slide.media.name}
-                src={slide.media.dataUrl}
-                style={{ transform: `translate(-50%, -50%) rotate(${rotation}deg)` }}
-                className="absolute left-1/2 top-1/2 h-screen w-full border-0"
-              />
-            )}
+            <div
+              style={{
+                width: swapped ? "100vh" : "100vw",
+                height: swapped ? "100vw" : "100vh",
+                transform: `translate(-50%, -50%) rotate(${rotation}deg)`,
+              }}
+              className="absolute left-1/2 top-1/2 overflow-hidden"
+            >
+              {slide.kind === "video" ? (
+                <iframe
+                  key={slide.id}
+                  ref={iframeRef}
+                  title="Vídeo em destaque"
+                  src={embedUrl(slide.video.youtubeId, videoCount < 2 && slides.length < 2)}
+                  allow="autoplay; encrypted-media; picture-in-picture"
+                  allowFullScreen
+                  style={{
+                    width: `max(${boxW}, calc(${boxH} * ${vertical ? "9 / 16" : "16 / 9"}))`,
+                    height: `max(${boxH}, calc(${boxW} * ${vertical ? "16 / 9" : "9 / 16"}))`,
+                    transform: "translate(-50%, -50%)",
+                  }}
+                  className="pointer-events-none absolute left-1/2 top-1/2 border-0"
+                />
+              ) : slide.media.type === "image" ? (
+                <img
+                  key={slide.id}
+                  src={slide.media.dataUrl}
+                  alt={slide.media.name}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              ) : (
+                <iframe
+                  key={slide.id}
+                  title={slide.media.name}
+                  src={slide.media.dataUrl}
+                  className="absolute inset-0 h-full w-full border-0"
+                />
+              )}
+            </div>
             <div
               onClick={togglePlay}
               aria-hidden="true"

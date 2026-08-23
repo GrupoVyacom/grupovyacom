@@ -3,11 +3,13 @@ export const MEDIA_STORAGE_KEY = "banner-media";
 export type MediaItem = {
   id: string;
   name: string;
-  type: "image" | "pdf";
+  type: "image" | "pdf" | "video";
   /** Data URL legado (arquivos antigos, já salvos no localStorage). */
   dataUrl?: string;
   /** Quando presente, o arquivo original está guardado no IndexedDB sem compressão. */
   blobKey?: string;
+  /** MIME type original (necessário para reprodução de vídeo). */
+  mimeType?: string;
   size: number;
   duration?: number; // segundos de exibição
 };
@@ -16,12 +18,23 @@ export const DEFAULT_MEDIA_DURATION = 8;
 
 /** Arquivos originais ficam no IndexedDB, então aceitamos alta resolução. */
 export const MAX_MEDIA_SIZE = 200 * 1024 * 1024; // 200MB
+export const MAX_VIDEO_SIZE = 300 * 1024 * 1024; // 300MB
 
-export function isAcceptedMedia(file: File): "image" | "pdf" | null {
+const VIDEO_EXTENSIONS =
+  /\.(mp4|mov|m4v|webm|ogv|ogg|avi|wmv|flv|mkv|mpeg|mpg|3gp|3g2|ts|mts|m2ts|vob|asf|rm|rmvb|divx|f4v)$/i;
+
+export function isAcceptedMedia(file: File): "image" | "pdf" | "video" | null {
+  if (file.type.startsWith("video/")) return "video";
   if (file.type.startsWith("image/")) return "image";
   if (file.type === "application/pdf") return "pdf";
+  if (VIDEO_EXTENSIONS.test(file.name)) return "video";
   return null;
 }
+
+export function maxSizeFor(type: "image" | "pdf" | "video") {
+  return type === "video" ? MAX_VIDEO_SIZE : MAX_MEDIA_SIZE;
+}
+
 
 export function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {

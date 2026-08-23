@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pause, Play, RectangleHorizontal, RectangleVertical, RotateCw, SkipForward } from "lucide-react";
 import { embedUrl, loadVideos, type VideoItem } from "@/lib/videos";
-import { DEFAULT_MEDIA_DURATION, loadMedia, type MediaItem } from "@/lib/media";
+import { DEFAULT_MEDIA_DURATION, getMediaUrl, loadMedia, type MediaItem } from "@/lib/media";
 import logoAsset from "@/assets/grupo_vyacom.png.asset.json";
 
 export const Route = createFileRoute("/")({
@@ -51,6 +51,7 @@ function Index() {
   const [duration, setDuration] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const advancedRef = useRef(false);
+  const [mediaUrls, setMediaUrls] = useState<Record<string, string>>({});
 
   useEffect(() => {
     const videos = loadVideos();
@@ -63,6 +64,27 @@ function Index() {
     setIndex(list.length ? Math.floor(Math.random() * list.length) : 0);
     setReady(true);
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const created: string[] = [];
+    (async () => {
+      const entries: Record<string, string> = {};
+      for (const s of slides) {
+        if (s.kind !== "media") continue;
+        const url = await getMediaUrl(s.media);
+        if (url) {
+          entries[s.media.id] = url;
+          if (url.startsWith("blob:")) created.push(url);
+        }
+      }
+      if (!cancelled) setMediaUrls(entries);
+    })();
+    return () => {
+      cancelled = true;
+      created.forEach((u) => URL.revokeObjectURL(u));
+    };
+  }, [slides]);
 
   const slide = slides[index] ?? null;
   const videoCount = slides.filter((s) => s.kind === "video").length;
@@ -205,15 +227,18 @@ function Index() {
               ) : slide.media.type === "image" ? (
                 <img
                   key={slide.id}
-                  src={slide.media.dataUrl}
+                  src={mediaUrls[slide.media.id] ?? slide.media.dataUrl}
                   alt={slide.media.name}
+                  decoding="sync"
+                  loading="eager"
+                  style={{ imageRendering: "auto" }}
                   className="absolute inset-0 h-full w-full object-cover"
                 />
               ) : (
                 <iframe
                   key={slide.id}
                   title={slide.media.name}
-                  src={slide.media.dataUrl}
+                  src={mediaUrls[slide.media.id] ?? slide.media.dataUrl}
                   className="absolute inset-0 h-full w-full border-0"
                 />
               )}

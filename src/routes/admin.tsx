@@ -15,8 +15,10 @@ import {
   formatSize,
   isAcceptedMedia,
   loadMedia,
-  readFileAsDataUrl,
   saveMedia,
+  putMediaBlob,
+  deleteMediaBlob,
+  getMediaUrl,
   type MediaItem,
 } from "@/lib/media";
 
@@ -49,12 +51,34 @@ function Admin() {
   const [mediaError, setMediaError] = useState<string | null>(null);
   const [mediaDuration, setMediaDuration] = useState(String(DEFAULT_MEDIA_DURATION));
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [previews, setPreviews] = useState<Record<string, string>>({});
 
 
   useEffect(() => {
     setVideos(loadVideos());
     setMedia(loadMedia());
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const created: string[] = [];
+    (async () => {
+      const entries: Record<string, string> = {};
+      for (const m of media) {
+        if (m.type !== "image") continue;
+        const url = await getMediaUrl(m);
+        if (url) {
+          entries[m.id] = url;
+          if (url.startsWith("blob:")) created.push(url);
+        }
+      }
+      if (!cancelled) setPreviews(entries);
+    })();
+    return () => {
+      cancelled = true;
+      created.forEach((u) => URL.revokeObjectURL(u));
+    };
+  }, [media]);
 
   function updateMedia(next: MediaItem[]) {
     setMedia(next);
@@ -84,13 +108,16 @@ function Admin() {
         err = `"${file.name}" excede o limite de ${formatSize(MAX_MEDIA_SIZE)}.`;
         continue;
       }
+      const id = crypto.randomUUID();
+      // Guarda o arquivo original (sem compressão) no IndexedDB
+      await putMediaBlob(id, file);
       accepted.push({
-        id: crypto.randomUUID(),
+        id,
         name: file.name,
         type,
         size: file.size,
         duration: seconds,
-        dataUrl: await readFileAsDataUrl(file),
+        blobKey: id,
       });
     }
     setMediaError(err);
@@ -189,7 +216,7 @@ function Admin() {
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Campo exclusivo para arquivos: envie imagens (JPG, PNG, WEBP, GIF) ou
-            documentos PDF de até {formatSize(MAX_MEDIA_SIZE)} cada.
+            documentos PDF de até {formatSize(MAX_MEDIA_SIZE)} cada, mantidos na resolução original (sem compressão).
           </p>
 
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-stretch">
@@ -247,7 +274,7 @@ function Admin() {
               >
                 {m.type === "image" ? (
                   <img
-                    src={m.dataUrl}
+                    src={previews[m.id] ?? m.dataUrl}
                     alt={m.name}
                     loading="lazy"
                     className="h-12 w-20 rounded object-cover"
@@ -293,7 +320,10 @@ function Admin() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => updateMedia(media.filter((i) => i.id !== m.id))}
+                  onClick={() => {
+                    if (m.blobKey) void deleteMediaBlob(m.blobKey);
+                    updateMedia(media.filter((i) => i.id !== m.id));
+                  }}
                 >
                   Remover
                 </Button>

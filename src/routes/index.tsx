@@ -50,6 +50,8 @@ function Index() {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
   const advancedRef = useRef(false);
   const [mediaUrls, setMediaUrls] = useState<Record<string, string>>({});
 
@@ -156,7 +158,7 @@ function Index() {
 
   // Imagem/PDF: temporizador
   useEffect(() => {
-    if (!slide || slide.kind !== "media") return;
+    if (!slide || slide.kind !== "media" || slide.media.type === "video") return;
     setCurrentTime(0);
     const total = slide.media.duration ?? DEFAULT_MEDIA_DURATION;
     setDuration(total);
@@ -173,6 +175,22 @@ function Index() {
     return () => window.clearInterval(interval);
   }, [slide, playing, next]);
 
+  // Vídeo local: reseta o progresso ao trocar de slide
+  useEffect(() => {
+    if (!slide || slide.kind !== "media" || slide.media.type !== "video") return;
+    setCurrentTime(0);
+    setDuration(0);
+    setPlaying(true);
+  }, [slide]);
+
+  // Vídeo local: aplica play/pause
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    if (playing) void el.play().catch(() => undefined);
+    else el.pause();
+  }, [playing, slide]);
+
   const togglePlay = () => {
     if (slide?.kind === "video") command(playing ? "pauseVideo" : "playVideo");
     setPlaying((p) => !p);
@@ -184,8 +202,10 @@ function Index() {
     const ratio = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
     const time = ratio * duration;
     if (slide?.kind === "video") command("seekTo", [time, true]);
+    if (videoRef.current) videoRef.current.currentTime = time;
     setCurrentTime(time);
   };
+
 
   const swapped = rotation % 180 !== 0;
   const boxW = swapped ? "100vh" : "100vw";
@@ -224,6 +244,19 @@ function Index() {
                   }}
                   className="pointer-events-none absolute left-1/2 top-1/2 border-0"
                 />
+              ) : slide.media.type === "video" ? (
+                <video
+                  key={slide.id}
+                  ref={videoRef}
+                  src={mediaUrls[slide.media.id] ?? slide.media.dataUrl}
+                  autoPlay
+                  muted
+                  playsInline
+                  onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
+                  onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+                  onEnded={next}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
               ) : slide.media.type === "image" ? (
                 <img
                   key={slide.id}
@@ -236,6 +269,7 @@ function Index() {
                 />
               ) : (
                 <iframe
+
                   key={slide.id}
                   title={slide.media.name}
                   src={mediaUrls[slide.media.id] ?? slide.media.dataUrl}

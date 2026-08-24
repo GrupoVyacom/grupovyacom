@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { FileText } from "lucide-react";
+import { FileText, Film } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -12,6 +12,8 @@ import {
 import {
   DEFAULT_MEDIA_DURATION,
   MAX_MEDIA_SIZE,
+  MAX_VIDEO_SIZE,
+  maxSizeFor,
   formatSize,
   isAcceptedMedia,
   loadMedia,
@@ -21,6 +23,7 @@ import {
   getMediaUrl,
   type MediaItem,
 } from "@/lib/media";
+
 
 
 export const Route = createFileRoute("/admin")({
@@ -101,11 +104,12 @@ function Admin() {
     for (const file of Array.from(files)) {
       const type = isAcceptedMedia(file);
       if (!type) {
-        err = "Apenas imagens (JPG, PNG, WEBP…) e arquivos PDF são aceitos.";
+        err = "Apenas imagens (JPG, PNG, WEBP…), PDFs e vídeos são aceitos.";
         continue;
       }
-      if (file.size > MAX_MEDIA_SIZE) {
-        err = `"${file.name}" excede o limite de ${formatSize(MAX_MEDIA_SIZE)}.`;
+      const limit = maxSizeFor(type);
+      if (file.size > limit) {
+        err = `"${file.name}" excede o limite de ${formatSize(limit)}.`;
         continue;
       }
       const id = crypto.randomUUID();
@@ -118,8 +122,10 @@ function Admin() {
         size: file.size,
         duration: seconds,
         blobKey: id,
+        ...(file.type ? { mimeType: file.type } : {}),
       });
     }
+
     setMediaError(err);
     if (accepted.length) updateMedia([...media, ...accepted]);
     if (fileInputRef.current) fileInputRef.current.value = "";
@@ -212,11 +218,13 @@ function Admin() {
 
         <section className="mt-12">
           <h2 className="text-lg font-semibold tracking-tight text-foreground">
-            Imagens e PDFs
+            Imagens, PDFs e vídeos
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Campo exclusivo para arquivos: envie imagens (JPG, PNG, WEBP, GIF) ou
-            documentos PDF de até {formatSize(MAX_MEDIA_SIZE)} cada, mantidos na resolução original (sem compressão).
+            Campo exclusivo para arquivos: envie imagens (JPG, PNG, WEBP, GIF) e
+            documentos PDF de até {formatSize(MAX_MEDIA_SIZE)}, ou vídeos de qualquer
+            extensão (MP4, MOV, AVI, MKV, WEBM…) de até {formatSize(MAX_VIDEO_SIZE)} cada,
+            mantidos na resolução original (sem compressão).
           </p>
 
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-stretch">
@@ -226,12 +234,14 @@ function Admin() {
             >
               <FileText className="h-6 w-6 text-muted-foreground" />
               <span className="text-sm font-medium text-card-foreground">
-                Selecionar imagens ou PDFs
+                Selecionar imagens, PDFs ou vídeos
               </span>
               <span className="text-xs text-muted-foreground">
-                Somente arquivos de imagem e PDF são aceitos
+                Vídeos até {formatSize(MAX_VIDEO_SIZE)} · imagens e PDFs até{" "}
+                {formatSize(MAX_MEDIA_SIZE)}
               </span>
             </label>
+
             <div className="flex flex-col justify-center gap-2 rounded-lg border border-border bg-card p-4 sm:w-56">
               <label
                 htmlFor="media-duration"
@@ -259,7 +269,7 @@ function Admin() {
               ref={fileInputRef}
               type="file"
               multiple
-              accept="image/*,application/pdf,.pdf"
+              accept="image/*,video/*,application/pdf,.pdf,.mp4,.mov,.m4v,.webm,.ogv,.avi,.wmv,.flv,.mkv,.mpeg,.mpg,.3gp,.3g2,.ts,.mts,.m2ts,.vob,.divx,.f4v"
               className="sr-only"
               onChange={(e) => onFiles(e.target.files)}
             />
@@ -281,42 +291,55 @@ function Admin() {
                   />
                 ) : (
                   <span className="flex h-12 w-20 items-center justify-center rounded bg-muted">
-                    <FileText className="h-5 w-5 text-muted-foreground" />
+                    {m.type === "video" ? (
+                      <Film className="h-5 w-5 text-muted-foreground" />
+                    ) : (
+                      <FileText className="h-5 w-5 text-muted-foreground" />
+                    )}
                   </span>
                 )}
                 <span className="flex-1 truncate text-sm text-card-foreground">
                   {m.name}
                   <span className="ml-2 text-xs text-muted-foreground">
-                    {m.type === "pdf" ? "PDF" : "Imagem"} · {formatSize(m.size)}
+                    {m.type === "pdf" ? "PDF" : m.type === "video" ? "Vídeo" : "Imagem"} ·{" "}
+                    {formatSize(m.size)}
                   </span>
                 </span>
-                <div className="flex shrink-0 items-center gap-1">
-                  <Input
-                    type="number"
-                    min={1}
-                    max={3600}
-                    aria-label={`Tempo de exibição de ${m.name}`}
-                    value={String(m.duration ?? DEFAULT_MEDIA_DURATION)}
-                    onChange={(e) => {
-                      const v = Number(e.target.value);
-                      updateMedia(
-                        media.map((i) =>
-                          i.id === m.id
-                            ? {
-                                ...i,
-                                duration:
-                                  Number.isFinite(v) && v > 0
-                                    ? Math.min(Math.round(v), 3600)
-                                    : DEFAULT_MEDIA_DURATION,
-                              }
-                            : i,
-                        ),
-                      );
-                    }}
-                    className="h-8 w-20"
-                  />
-                  <span className="text-xs text-muted-foreground">seg</span>
-                </div>
+
+                {m.type === "video" ? (
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    duração total
+                  </span>
+                ) : (
+                  <div className="flex shrink-0 items-center gap-1">
+                    <Input
+                      type="number"
+                      min={1}
+                      max={3600}
+                      aria-label={`Tempo de exibição de ${m.name}`}
+                      value={String(m.duration ?? DEFAULT_MEDIA_DURATION)}
+                      onChange={(e) => {
+                        const v = Number(e.target.value);
+                        updateMedia(
+                          media.map((i) =>
+                            i.id === m.id
+                              ? {
+                                  ...i,
+                                  duration:
+                                    Number.isFinite(v) && v > 0
+                                      ? Math.min(Math.round(v), 3600)
+                                      : DEFAULT_MEDIA_DURATION,
+                                }
+                              : i,
+                          ),
+                        );
+                      }}
+                      className="h-8 w-20"
+                    />
+                    <span className="text-xs text-muted-foreground">seg</span>
+                  </div>
+                )}
+
                 <Button
                   variant="ghost"
                   size="sm"

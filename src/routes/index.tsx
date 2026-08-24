@@ -50,6 +50,8 @@ function Index() {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
   const advancedRef = useRef(false);
   const [mediaUrls, setMediaUrls] = useState<Record<string, string>>({});
 

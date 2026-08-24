@@ -291,15 +291,21 @@ function Admin() {
                   />
                 ) : (
                   <span className="flex h-12 w-20 items-center justify-center rounded bg-muted">
-                    <FileText className="h-5 w-5 text-muted-foreground" />
+                    {m.type === "video" ? (
+                      <Film className="h-5 w-5 text-muted-foreground" />
+                    ) : (
+                      <FileText className="h-5 w-5 text-muted-foreground" />
+                    )}
                   </span>
                 )}
                 <span className="flex-1 truncate text-sm text-card-foreground">
                   {m.name}
                   <span className="ml-2 text-xs text-muted-foreground">
-                    {m.type === "pdf" ? "PDF" : "Imagem"} · {formatSize(m.size)}
+                    {m.type === "pdf" ? "PDF" : m.type === "video" ? "Vídeo" : "Imagem"} ·{" "}
+                    {formatSize(m.size)}
                   </span>
                 </span>
+
                 <div className="flex shrink-0 items-center gap-1">
                   <Input
                     type="number"

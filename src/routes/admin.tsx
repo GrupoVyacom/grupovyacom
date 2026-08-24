@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { FileText } from "lucide-react";
+import { FileText, Film } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -12,6 +12,8 @@ import {
 import {
   DEFAULT_MEDIA_DURATION,
   MAX_MEDIA_SIZE,
+  MAX_VIDEO_SIZE,
+  maxSizeFor,
   formatSize,
   isAcceptedMedia,
   loadMedia,
@@ -21,6 +23,7 @@ import {
   getMediaUrl,
   type MediaItem,
 } from "@/lib/media";
+
 
 
 export const Route = createFileRoute("/admin")({

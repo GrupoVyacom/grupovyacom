@@ -122,7 +122,7 @@ function Admin() {
         size: file.size,
         duration: seconds,
         blobKey: id,
-        mimeType: file.type || undefined,
+        ...(file.type ? { mimeType: file.type } : {}),
       });
     }
 

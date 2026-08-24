@@ -244,6 +244,19 @@ function Index() {
                   }}
                   className="pointer-events-none absolute left-1/2 top-1/2 border-0"
                 />
+              ) : slide.media.type === "video" ? (
+                <video
+                  key={slide.id}
+                  ref={videoRef}
+                  src={mediaUrls[slide.media.id] ?? slide.media.dataUrl}
+                  autoPlay
+                  muted
+                  playsInline
+                  onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
+                  onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+                  onEnded={next}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
               ) : slide.media.type === "image" ? (
                 <img
                   key={slide.id}
@@ -254,7 +267,7 @@ function Index() {
                   style={{ imageRendering: "auto" }}
                   className="absolute inset-0 h-full w-full object-cover"
                 />
-              ) : (
+
                 <iframe
                   key={slide.id}
                   title={slide.media.name}

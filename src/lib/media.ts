@@ -12,6 +12,8 @@ export type MediaItem = {
   mimeType?: string;
   size: number;
   duration?: number; // segundos de exibição
+  /** Quando false, o item não é exibido no site. */
+  enabled?: boolean;
 };
 
 export const DEFAULT_MEDIA_DURATION = 8;

@@ -56,8 +56,8 @@ function Index() {
   const [mediaUrls, setMediaUrls] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    const videos = loadVideos();
-    const media = loadMedia();
+    const videos = loadVideos().filter((v) => v.enabled !== false);
+    const media = loadMedia().filter((m) => m.enabled !== false);
     const list: Slide[] = [
       ...videos.map((v) => ({ kind: "video" as const, id: v.id, video: v })),
       ...media.map((m) => ({ kind: "media" as const, id: m.id, media: m })),

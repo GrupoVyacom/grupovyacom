@@ -4,6 +4,8 @@ export type VideoItem = {
   id: string;
   url: string;
   youtubeId: string;
+  /** Quando false, o item não é exibido no site. */
+  enabled?: boolean;
 };
 
 export function extractYouTubeId(url: string): string | null {

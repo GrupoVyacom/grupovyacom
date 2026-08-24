@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { FileText, Film } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import {
   extractYouTubeId,
   loadVideos,
@@ -200,6 +201,24 @@ function Admin() {
               <span className="flex-1 truncate text-sm text-card-foreground">
                 {v.url}
               </span>
+              <div className="flex shrink-0 items-center gap-2">
+                <Switch
+                  checked={v.enabled !== false}
+                  aria-label={`Ativar exibição de ${v.url}`}
+                  onCheckedChange={(checked) =>
+                    update(
+                      videos.map((i) =>
+                        i.id === v.id ? { ...i, enabled: checked } : i,
+                      ),
+                    )
+                  }
+                />
+                <span
+                  className={`w-14 text-xs font-medium ${v.enabled !== false ? "text-foreground" : "text-muted-foreground"}`}
+                >
+                  {v.enabled !== false ? "Ativo" : "Oculto"}
+                </span>
+              </div>
               <Button
                 variant="ghost"
                 size="sm"
@@ -339,6 +358,25 @@ function Admin() {
                     <span className="text-xs text-muted-foreground">seg</span>
                   </div>
                 )}
+
+                <div className="flex shrink-0 items-center gap-2">
+                  <Switch
+                    checked={m.enabled !== false}
+                    aria-label={`Ativar exibição de ${m.name}`}
+                    onCheckedChange={(checked) =>
+                      updateMedia(
+                        media.map((i) =>
+                          i.id === m.id ? { ...i, enabled: checked } : i,
+                        ),
+                      )
+                    }
+                  />
+                  <span
+                    className={`w-14 text-xs font-medium ${m.enabled !== false ? "text-foreground" : "text-muted-foreground"}`}
+                  >
+                    {m.enabled !== false ? "Ativo" : "Oculto"}
+                  </span>
+                </div>
 
                 <Button
                   variant="ghost"

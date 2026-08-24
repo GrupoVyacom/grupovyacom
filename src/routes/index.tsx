@@ -267,8 +267,9 @@ function Index() {
                   style={{ imageRendering: "auto" }}
                   className="absolute inset-0 h-full w-full object-cover"
                 />
-
+              ) : (
                 <iframe
+
                   key={slide.id}
                   title={slide.media.name}
                   src={mediaUrls[slide.media.id] ?? slide.media.dataUrl}

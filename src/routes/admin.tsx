@@ -104,11 +104,12 @@ function Admin() {
     for (const file of Array.from(files)) {
       const type = isAcceptedMedia(file);
       if (!type) {
-        err = "Apenas imagens (JPG, PNG, WEBP…) e arquivos PDF são aceitos.";
+        err = "Apenas imagens (JPG, PNG, WEBP…), PDFs e vídeos são aceitos.";
         continue;
       }
-      if (file.size > MAX_MEDIA_SIZE) {
-        err = `"${file.name}" excede o limite de ${formatSize(MAX_MEDIA_SIZE)}.`;
+      const limit = maxSizeFor(type);
+      if (file.size > limit) {
+        err = `"${file.name}" excede o limite de ${formatSize(limit)}.`;
         continue;
       }
       const id = crypto.randomUUID();
@@ -121,8 +122,10 @@ function Admin() {
         size: file.size,
         duration: seconds,
         blobKey: id,
+        mimeType: file.type || undefined,
       });
     }
+
     setMediaError(err);
     if (accepted.length) updateMedia([...media, ...accepted]);
     if (fileInputRef.current) fileInputRef.current.value = "";

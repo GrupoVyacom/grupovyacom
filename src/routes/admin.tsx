@@ -218,11 +218,13 @@ function Admin() {
 
         <section className="mt-12">
           <h2 className="text-lg font-semibold tracking-tight text-foreground">
-            Imagens e PDFs
+            Imagens, PDFs e vídeos
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Campo exclusivo para arquivos: envie imagens (JPG, PNG, WEBP, GIF) ou
-            documentos PDF de até {formatSize(MAX_MEDIA_SIZE)} cada, mantidos na resolução original (sem compressão).
+            Campo exclusivo para arquivos: envie imagens (JPG, PNG, WEBP, GIF) e
+            documentos PDF de até {formatSize(MAX_MEDIA_SIZE)}, ou vídeos de qualquer
+            extensão (MP4, MOV, AVI, MKV, WEBM…) de até {formatSize(MAX_VIDEO_SIZE)} cada,
+            mantidos na resolução original (sem compressão).
           </p>
 
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-stretch">
@@ -232,12 +234,14 @@ function Admin() {
             >
               <FileText className="h-6 w-6 text-muted-foreground" />
               <span className="text-sm font-medium text-card-foreground">
-                Selecionar imagens ou PDFs
+                Selecionar imagens, PDFs ou vídeos
               </span>
               <span className="text-xs text-muted-foreground">
-                Somente arquivos de imagem e PDF são aceitos
+                Vídeos até {formatSize(MAX_VIDEO_SIZE)} · imagens e PDFs até{" "}
+                {formatSize(MAX_MEDIA_SIZE)}
               </span>
             </label>
+
             <div className="flex flex-col justify-center gap-2 rounded-lg border border-border bg-card p-4 sm:w-56">
               <label
                 htmlFor="media-duration"

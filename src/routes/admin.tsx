@@ -269,7 +269,7 @@ function Admin() {
               ref={fileInputRef}
               type="file"
               multiple
-              accept="image/*,application/pdf,.pdf"
+              accept="image/*,video/*,application/pdf,.pdf,.mp4,.mov,.m4v,.webm,.ogv,.avi,.wmv,.flv,.mkv,.mpeg,.mpg,.3gp,.3g2,.ts,.mts,.m2ts,.vob,.divx,.f4v"
               className="sr-only"
               onChange={(e) => onFiles(e.target.files)}
             />

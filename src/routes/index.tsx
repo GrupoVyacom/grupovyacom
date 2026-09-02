@@ -318,85 +318,91 @@ function Index() {
         )}
 
         {slide && (
-          <div className="absolute bottom-14 left-4 right-4 z-20 flex items-center gap-3">
-            <span className="w-12 text-right text-xs font-medium text-background/90 tabular-nums drop-shadow">
-              {formatTime(currentTime)}
-            </span>
-            <div
-              onClick={seek}
-              role="progressbar"
-              aria-label="Progresso do conteúdo"
-              aria-valuemin={0}
-              aria-valuemax={Math.round(duration)}
-              aria-valuenow={Math.round(currentTime)}
-              className="group h-2 flex-1 cursor-pointer overflow-hidden rounded-full bg-foreground/25 backdrop-blur"
-            >
+          <div
+            className={`absolute inset-x-0 bottom-0 z-20 px-4 pb-4 transition-opacity duration-300 ${controlsVisible ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"}`}
+          >
+            <div className="mb-3 flex items-center gap-3">
+              <span className="w-12 text-right text-xs font-medium text-background/90 tabular-nums drop-shadow">
+                {formatTime(currentTime)}
+              </span>
               <div
-                className="h-full rounded-full bg-background transition-[width] duration-200"
-                style={{
-                  width: duration ? `${Math.min((currentTime / duration) * 100, 100)}%` : "0%",
+                onClick={(e) => {
+                  setControlsVisible(true);
+                  seek(e);
                 }}
-              />
+                role="progressbar"
+                aria-label="Progresso do conteúdo"
+                aria-valuemin={0}
+                aria-valuemax={Math.round(duration)}
+                aria-valuenow={Math.round(currentTime)}
+                className="group h-2 flex-1 cursor-pointer overflow-hidden rounded-full bg-foreground/25 backdrop-blur"
+              >
+                <div
+                  className="h-full rounded-full bg-background transition-[width] duration-200"
+                  style={{
+                    width: duration ? `${Math.min((currentTime / duration) * 100, 100)}%` : "0%",
+                  }}
+                />
+              </div>
+              <span className="w-12 text-xs font-medium text-background/90 tabular-nums drop-shadow">
+                {formatTime(duration)}
+              </span>
             </div>
-            <span className="w-12 text-xs font-medium text-background/90 tabular-nums drop-shadow">
-              {formatTime(duration)}
-            </span>
+
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={togglePlay}
+                  aria-label={playing ? "Pausar" : "Reproduzir"}
+                  className="inline-flex items-center gap-2 rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90"
+                >
+                  {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                  {playing ? "Pausar" : "Reproduzir"}
+                </button>
+                <button
+                  type="button"
+                  onClick={next}
+                  disabled={slides.length < 2}
+                  aria-label="Próximo"
+                  className="inline-flex items-center gap-2 rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90 disabled:opacity-40"
+                >
+                  <SkipForward className="h-4 w-4" />
+                  Próximo
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVertical((v) => !v)}
+                  aria-pressed={vertical}
+                  aria-label={vertical ? "Visualizar na horizontal" : "Visualizar na vertical"}
+                  className="inline-flex items-center gap-2 rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90"
+                >
+                  {vertical ? (
+                    <RectangleHorizontal className="h-4 w-4" />
+                  ) : (
+                    <RectangleVertical className="h-4 w-4" />
+                  )}
+                  {vertical ? "Horizontal" : "Vertical"}
+                </button>
+                <button
+                  type="button"
+                  onClick={rotate}
+                  aria-label="Girar"
+                  className="inline-flex items-center gap-2 rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90"
+                >
+                  <RotateCw className="h-4 w-4" />
+                  Girar
+                </button>
+              </div>
+              <Link
+                to="/admin"
+                className="rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90"
+              >
+                Painel
+              </Link>
+            </div>
           </div>
         )}
-
-        {slide && (
-          <div className="absolute bottom-4 left-4 z-20 flex items-center gap-2">
-            <button
-              type="button"
-              onClick={togglePlay}
-              aria-label={playing ? "Pausar" : "Reproduzir"}
-              className="inline-flex items-center gap-2 rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90"
-            >
-              {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-              {playing ? "Pausar" : "Reproduzir"}
-            </button>
-            <button
-              type="button"
-              onClick={next}
-              disabled={slides.length < 2}
-              aria-label="Próximo"
-              className="inline-flex items-center gap-2 rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90 disabled:opacity-40"
-            >
-              <SkipForward className="h-4 w-4" />
-              Próximo
-            </button>
-            <button
-              type="button"
-              onClick={() => setVertical((v) => !v)}
-              aria-pressed={vertical}
-              aria-label={vertical ? "Visualizar na horizontal" : "Visualizar na vertical"}
-              className="inline-flex items-center gap-2 rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90"
-            >
-              {vertical ? (
-                <RectangleHorizontal className="h-4 w-4" />
-              ) : (
-                <RectangleVertical className="h-4 w-4" />
-              )}
-              {vertical ? "Horizontal" : "Vertical"}
-            </button>
-            <button
-              type="button"
-              onClick={rotate}
-              aria-label="Girar"
-              className="inline-flex items-center gap-2 rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90"
-            >
-              <RotateCw className="h-4 w-4" />
-              Girar
-            </button>
-          </div>
-        )}
-
-        <Link
-          to="/admin"
-          className="absolute bottom-4 right-4 z-20 rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90"
-        >
-          Painel
-        </Link>
       </section>
     </main>
   );

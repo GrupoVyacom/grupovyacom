@@ -238,8 +238,8 @@ function Index() {
       <h1 className="sr-only">Banner de vídeos em tela cheia</h1>
       <section
         className="relative h-screen w-full overflow-hidden bg-background"
-        onMouseEnter={() => setControlsVisible(true)}
-        onMouseLeave={() => setControlsVisible(false)}
+        onMouseMove={showControlsTemporarily}
+        onClick={showControlsTemporarily}
       >
         {slide ? (
           <>

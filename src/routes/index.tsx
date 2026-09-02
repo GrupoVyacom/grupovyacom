@@ -98,15 +98,15 @@ function Index() {
     };
   }, [slides]);
 
+  const slide = slides[index] ?? null;
+  const videoCount = slides.filter((s) => s.kind === "video").length;
+
   useEffect(() => {
     showControlsTemporarily();
     return () => {
       if (controlsTimerRef.current) window.clearTimeout(controlsTimerRef.current);
     };
   }, [slide, showControlsTemporarily]);
-
-  const slide = slides[index] ?? null;
-  const videoCount = slides.filter((s) => s.kind === "video").length;
 
   const command = useCallback(
     (func: "playVideo" | "pauseVideo" | "seekTo", args: unknown[] = []) => {

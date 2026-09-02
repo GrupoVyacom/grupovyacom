@@ -193,6 +193,7 @@ function Index() {
   }, [playing, slide]);
 
   const togglePlay = () => {
+    setControlsVisible(true);
     if (slide?.kind === "video") command(playing ? "pauseVideo" : "playVideo");
     setPlaying((p) => !p);
   };
@@ -219,7 +220,11 @@ function Index() {
   return (
     <main className="min-h-screen bg-background">
       <h1 className="sr-only">Banner de vídeos em tela cheia</h1>
-      <section className="relative h-screen w-full overflow-hidden bg-background">
+      <section
+        className="relative h-screen w-full overflow-hidden bg-background"
+        onMouseEnter={() => setControlsVisible(true)}
+        onMouseLeave={() => setControlsVisible(false)}
+      >
         {slide ? (
           <>
             <div

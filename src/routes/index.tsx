@@ -300,7 +300,10 @@ function Index() {
               )}
             </div>
             <div
-              onClick={togglePlay}
+              onClick={(e) => {
+                showControlsTemporarily();
+                togglePlay();
+              }}
               aria-hidden="true"
               className="absolute inset-0 z-10 cursor-pointer"
             />

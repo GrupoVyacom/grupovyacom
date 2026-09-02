@@ -52,9 +52,18 @@ function Index() {
   const [controlsVisible, setControlsVisible] = useState(true);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const controlsTimerRef = useRef<number | null>(null);
 
   const advancedRef = useRef(false);
   const [mediaUrls, setMediaUrls] = useState<Record<string, string>>({});
+
+  const showControlsTemporarily = useCallback(() => {
+    setControlsVisible(true);
+    if (controlsTimerRef.current) window.clearTimeout(controlsTimerRef.current);
+    controlsTimerRef.current = window.setTimeout(() => {
+      setControlsVisible(false);
+    }, 10000);
+  }, []);
 
   useEffect(() => {
     const videos = loadVideos().filter((v) => v.enabled !== false);

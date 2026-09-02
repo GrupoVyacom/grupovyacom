@@ -52,9 +52,18 @@ function Index() {
   const [controlsVisible, setControlsVisible] = useState(true);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const controlsTimerRef = useRef<number | null>(null);
 
   const advancedRef = useRef(false);
   const [mediaUrls, setMediaUrls] = useState<Record<string, string>>({});
+
+  const showControlsTemporarily = useCallback(() => {
+    setControlsVisible(true);
+    if (controlsTimerRef.current) window.clearTimeout(controlsTimerRef.current);
+    controlsTimerRef.current = window.setTimeout(() => {
+      setControlsVisible(false);
+    }, 10000);
+  }, []);
 
   useEffect(() => {
     const videos = loadVideos().filter((v) => v.enabled !== false);
@@ -91,6 +100,13 @@ function Index() {
 
   const slide = slides[index] ?? null;
   const videoCount = slides.filter((s) => s.kind === "video").length;
+
+  useEffect(() => {
+    showControlsTemporarily();
+    return () => {
+      if (controlsTimerRef.current) window.clearTimeout(controlsTimerRef.current);
+    };
+  }, [slide, showControlsTemporarily]);
 
   const command = useCallback(
     (func: "playVideo" | "pauseVideo" | "seekTo", args: unknown[] = []) => {
@@ -222,8 +238,8 @@ function Index() {
       <h1 className="sr-only">Banner de vídeos em tela cheia</h1>
       <section
         className="relative h-screen w-full overflow-hidden bg-background"
-        onMouseEnter={() => setControlsVisible(true)}
-        onMouseLeave={() => setControlsVisible(false)}
+        onMouseMove={showControlsTemporarily}
+        onClick={showControlsTemporarily}
       >
         {slide ? (
           <>
@@ -284,7 +300,10 @@ function Index() {
               )}
             </div>
             <div
-              onClick={togglePlay}
+              onClick={(e) => {
+                showControlsTemporarily();
+                togglePlay();
+              }}
               aria-hidden="true"
               className="absolute inset-0 z-10 cursor-pointer"
             />

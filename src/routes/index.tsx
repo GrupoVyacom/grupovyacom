@@ -73,7 +73,7 @@ function Index() {
       ...media.map((m) => ({ kind: "media" as const, id: m.id, media: m })),
     ];
     setSlides(list);
-    setIndex(list.length ? Math.floor(Math.random() * list.length) : 0);
+    setIndex(0);
     setReady(true);
   }, []);
 
@@ -274,6 +274,7 @@ function Index() {
                   autoPlay
                   muted
                   playsInline
+                  loop={slides.length < 2}
                   onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
                   onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
                   onEnded={next}

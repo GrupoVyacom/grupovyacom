@@ -274,6 +274,7 @@ function Index() {
                   autoPlay
                   muted
                   playsInline
+                  loop={slides.length < 2}
                   onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
                   onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
                   onEnded={next}

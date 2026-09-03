@@ -313,15 +313,15 @@ function Index() {
           </>
         ) : (
           ready && (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-6 px-6 text-center">
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 px-6 text-center">
               <div className="rounded-xl bg-background p-6 shadow-lg">
                 <img
                   src={logoAsset.url}
                   alt="Grupo Vyacom"
-                  className="max-h-[40vh] w-auto max-w-full object-contain"
+                  className="max-h-[35vh] w-auto max-w-full object-contain"
                 />
               </div>
-              <div className="max-w-md">
+              <div className="flex max-w-md flex-col items-center gap-1">
                 <p className="text-lg font-medium text-foreground">
                   Fred Moreira, Diretor de Projetos
                 </p>
@@ -341,12 +341,12 @@ function Index() {
                   href="https://wa.me/+5571988272675"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-4 inline-block"
+                  className="mt-4 inline-flex"
                 >
                   <img
                     src={whatsappQr}
                     alt="QR Code WhatsApp"
-                    className="mx-auto h-32 w-32 rounded-md object-contain"
+                    className="h-32 w-32 rounded-md object-contain"
                   />
                 </a>
               </div>

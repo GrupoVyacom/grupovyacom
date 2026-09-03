@@ -1,14 +1,18 @@
-# Welcome to your Lovable project
+# Grupo Vyacom - MÍDIA INDOOR
+
+Crie um site de página única, apenas com um banner alinhado ao topo da página, esse banner servirá para que eu possa inserir links de vídeos no youtube para que possa ser exibido nesse site em formato FULL (preechendo toda a tela), lembrando que poderei inserir mais de um link no painel administrativo desse site, assim o comportamento do banner ficaria randômico para exibição dos vídeos.
 
 This project was built with [Lovable](https://lovable.dev).
 
+**Live app**: https://grupovyacom.lovable.app
+
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/67f29f42-c744-401b-82b3-76060064919e).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +24,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS

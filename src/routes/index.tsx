@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pause, Play, RectangleHorizontal, RectangleVertical, RotateCw, SkipForward } from "lucide-react";
+import { Pause, Play, RectangleHorizontal, RectangleVertical, RotateCw, SkipForward, Link2 } from "lucide-react";
+import whatsappQr from "@/assets/whatsapp_qr.png";
 import { embedUrl, loadVideos, type VideoItem } from "@/lib/videos";
+
 import { DEFAULT_MEDIA_DURATION, getMediaUrl, loadMedia, type MediaItem } from "@/lib/media";
 import logoAsset from "@/assets/grupo_vyacom.png.asset.json";
 

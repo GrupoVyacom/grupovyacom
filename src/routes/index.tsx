@@ -73,7 +73,7 @@ function Index() {
       ...media.map((m) => ({ kind: "media" as const, id: m.id, media: m })),
     ];
     setSlides(list);
-    setIndex(list.length ? Math.floor(Math.random() * list.length) : 0);
+    setIndex(0);
     setReady(true);
   }, []);
 

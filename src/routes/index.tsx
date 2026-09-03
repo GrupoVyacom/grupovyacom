@@ -435,7 +435,7 @@ function Index() {
                 to="/admin"
                 className="rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur transition-opacity hover:opacity-90"
               >
-                Painel
+                ABRIR PAINEL
               </Link>
             </div>
           </div>

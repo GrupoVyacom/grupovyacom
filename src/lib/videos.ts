@@ -4,11 +4,12 @@ export type VideoItem = {
   id: string;
   url: string;
   youtubeId: string;
-  /** Quando false, o item não é exibido no site. */
+  title?: string;
   enabled?: boolean;
-  /** Horário de Brasília (HH:MM) a partir do qual o conteúdo passa a ser exibido. */
   startAt?: string;
-  /** Ordem global de inclusão no painel. */
+  /** Ordem definida manualmente no painel. */
+  order?: number;
+  /** Ordem global de inclusão no painel, usada como fallback. */
   createdAt?: number;
 };
 
@@ -49,21 +50,7 @@ export function pickRandom(videos: VideoItem[]): VideoItem | null {
 }
 
 export function embedUrl(youtubeId: string, loop = false) {
-  const params = new URLSearchParams({
-    enablejsapi: "1",
-    autoplay: "1",
-    mute: "1",
-    controls: "0",
-    modestbranding: "1",
-    rel: "0",
-    playsinline: "1",
-    showinfo: "0",
-    hd: "1",
-    vq: "hd2160",
-  });
-  if (loop) {
-    params.set("loop", "1");
-    params.set("playlist", youtubeId);
-  }
+  const params = new URLSearchParams({ enablejsapi: "1", autoplay: "1", mute: "1", controls: "0", modestbranding: "1", rel: "0", playsinline: "1", showinfo: "0", hd: "1", vq: "hd2160" });
+  if (loop) { params.set("loop", "1"); params.set("playlist", youtubeId); }
   return `https://www.youtube.com/embed/${youtubeId}?${params.toString()}`;
 }

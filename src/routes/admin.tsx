@@ -369,6 +369,23 @@ function Admin() {
                   </span>
                 </span>
 
+                <div className="flex shrink-0 flex-col gap-1">
+                  <span className="text-[11px] text-muted-foreground">Exibir a partir de</span>
+                  <Input
+                    type="time"
+                    aria-label={`Horário de exibição de ${m.name}`}
+                    value={m.startAt ?? ""}
+                    onChange={(e) =>
+                      updateMedia(
+                        media.map((i) =>
+                          i.id === m.id ? { ...i, startAt: e.target.value } : i,
+                        ),
+                      )
+                    }
+                    className="h-8 w-28"
+                  />
+                </div>
+
                 {m.type === "video" ? (
                   <span className="shrink-0 text-xs text-muted-foreground">
                     duração total

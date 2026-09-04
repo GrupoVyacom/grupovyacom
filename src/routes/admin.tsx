@@ -48,6 +48,30 @@ export const Route = createFileRoute("/admin")({
   component: Admin,
 });
 
+function BrasiliaClock() {
+  const [now, setNow] = useState<Date | null>(null);
+
+  useEffect(() => {
+    setNow(new Date());
+    const id = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <div className="flex shrink-0 items-center gap-2 rounded-md border border-border bg-card px-3 py-2">
+      <Clock className="h-4 w-4 text-muted-foreground" />
+      <div className="leading-tight">
+        <p className="text-sm font-semibold tabular-nums text-card-foreground">
+          {now ? brasiliaTime(now) : "--:--:--"}
+        </p>
+        <p className="text-[11px] text-muted-foreground">
+          {now ? `Brasília · ${brasiliaDate(now)}` : "Horário de Brasília"}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function Admin() {
   const [videos, setVideos] = useState<VideoItem[]>([]);
   const [url, setUrl] = useState("");

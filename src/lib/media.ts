@@ -11,18 +11,19 @@ export type MediaItem = {
   /** MIME type original (necessário para reprodução de vídeo). */
   mimeType?: string;
   size: number;
-  duration?: number; // segundos de exibição
+  duration?: number;
   /** Quando false, o item não é exibido no site. */
   enabled?: boolean;
   /** Horário de Brasília (HH:MM) a partir do qual o conteúdo passa a ser exibido. */
   startAt?: string;
+  /** Ordem global de inclusão no painel. */
+  createdAt?: number;
 };
 
 export const DEFAULT_MEDIA_DURATION = 8;
 
-/** Arquivos originais ficam no IndexedDB, então aceitamos alta resolução. */
-export const MAX_MEDIA_SIZE = 200 * 1024 * 1024; // 200MB
-export const MAX_VIDEO_SIZE = 300 * 1024 * 1024; // 300MB
+export const MAX_MEDIA_SIZE = 200 * 1024 * 1024;
+export const MAX_VIDEO_SIZE = 300 * 1024 * 1024;
 
 const VIDEO_EXTENSIONS =
   /\.(mp4|mov|m4v|webm|ogv|ogg|avi|wmv|flv|mkv|mpeg|mpg|3gp|3g2|ts|mts|m2ts|vob|asf|rm|rmvb|divx|f4v)$/i;
@@ -38,7 +39,6 @@ export function isAcceptedMedia(file: File): "image" | "pdf" | "video" | null {
 export function maxSizeFor(type: "image" | "pdf" | "video") {
   return type === "video" ? MAX_VIDEO_SIZE : MAX_MEDIA_SIZE;
 }
-
 
 export function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -96,7 +96,6 @@ export async function deleteMediaBlob(key: string) {
   }
 }
 
-/** Retorna uma URL utilizável para exibir o arquivo na resolução original. */
 export async function getMediaUrl(item: MediaItem): Promise<string | null> {
   if (item.blobKey) {
     const blob = await getMediaBlob(item.blobKey);

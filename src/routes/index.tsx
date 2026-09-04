@@ -7,17 +7,14 @@ import { unlockSite } from "@/lib/gate.functions";
 import { DEFAULT_MEDIA_DURATION, getMediaUrl, loadMedia, type MediaItem } from "@/lib/media";
 import { isScheduleActive } from "@/lib/schedule";
 import logoAsset from "@/assets/grupo_vyacom.png.asset.json";
-
-export const Route = createFileRoute("/")({ head: () => ({ meta: [{ title: "Banner de Vídeos em Tela Cheia" }, { name: "description", content: "Banner full screen que exibe primeiro os vídeos do YouTube na ordem de inclusão e depois as imagens, PDFs e vídeos locais na ordem de inclusão." }] }), component: Index });
-
+export const Route = createFileRoute("/")({ head: () => ({ meta: [{ title: "Banner de Vídeos em Tela Cheia" }, { name: "description", content: "Banner full screen que exibe primeiro os vídeos do YouTube na ordem definida no painel e depois as imagens, PDFs e vídeos locais na ordem definida no painel." }] }), component: Index });
 type Slide = { kind: "video"; id: string; video: VideoItem } | { kind: "media"; id: string; media: MediaItem };
 function formatTime(seconds: number) { if (!Number.isFinite(seconds) || seconds < 0) return "0:00"; const total = Math.floor(seconds); return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`; }
-
 function Index() {
   const [allSlides, setAllSlides] = useState<Slide[]>([]), [tick, setTick] = useState(() => Date.now()), [index, setIndex] = useState(0), [ready, setReady] = useState(false), [playing, setPlaying] = useState(true), [vertical, setVertical] = useState(false), [rotation, setRotation] = useState(0), [currentTime, setCurrentTime] = useState(0), [duration, setDuration] = useState(0), [controlsVisible, setControlsVisible] = useState(true), [mediaUrls, setMediaUrls] = useState<Record<string, string>>({}), [gateOpen, setGateOpen] = useState(false), [password, setPassword] = useState(""), [gateError, setGateError] = useState<string | null>(null), [gateLoading, setGateLoading] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement | null>(null), videoRef = useRef<HTMLVideoElement | null>(null), controlsTimerRef = useRef<number | null>(null), advancedRef = useRef(false);
   const showControlsTemporarily = useCallback(() => { setControlsVisible(true); if (controlsTimerRef.current) window.clearTimeout(controlsTimerRef.current); controlsTimerRef.current = window.setTimeout(() => setControlsVisible(false), 10000); }, []);
-  useEffect(() => { const videos = loadVideos().filter((v) => v.enabled !== false), media = loadMedia().filter((m) => m.enabled !== false); setAllSlides([...videos.map((v) => ({ kind: "video" as const, id: v.id, video: v })), ...media.map((m) => ({ kind: "media" as const, id: m.id, media: m }))]); setIndex(0); setReady(true); }, []);
+  useEffect(() => { const videos = loadVideos().filter((v) => v.enabled !== false).sort((a, b) => (a.order ?? a.createdAt ?? 0) - (b.order ?? b.createdAt ?? 0)), media = loadMedia().filter((m) => m.enabled !== false).sort((a, b) => (a.order ?? a.createdAt ?? 0) - (b.order ?? b.createdAt ?? 0)); setAllSlides([...videos.map((v) => ({ kind: "video" as const, id: v.id, video: v })), ...media.map((m) => ({ kind: "media" as const, id: m.id, media: m }))]); setIndex(0); setReady(true); }, []);
   useEffect(() => { const id = window.setInterval(() => setTick(Date.now()), 15000); return () => window.clearInterval(id); }, []);
   const slides = useMemo(() => allSlides.filter((s) => isScheduleActive(s.kind === "video" ? s.video.startAt : s.media.startAt, new Date(tick))), [allSlides, tick]);
   useEffect(() => { if (index >= slides.length) setIndex(0); }, [index, slides.length]);

@@ -1,9 +1,11 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isScheduleActive } from "@/lib/schedule";
-import { Pause, Play, RectangleHorizontal, RectangleVertical, RotateCw, SkipForward, Link2 } from "lucide-react";
+import { Pause, Play, RectangleHorizontal, RectangleVertical, RotateCw, SkipForward, Link2, Lock } from "lucide-react";
 import whatsappQr from "@/assets/whatsapp_qr.png";
 import { embedUrl, loadVideos, type VideoItem } from "@/lib/videos";
+import { unlockSite } from "@/lib/gate.functions";
 
 import { DEFAULT_MEDIA_DURATION, getMediaUrl, loadMedia, type MediaItem } from "@/lib/media";
 import logoAsset from "@/assets/grupo_vyacom.png.asset.json";
@@ -376,12 +378,13 @@ function Index() {
                     className="h-32 w-32 rounded-md object-contain"
                   />
                 </a>
-                <Link
-                  to="/admin"
+                <button
+                  type="button"
+                  onClick={() => setGateOpen(true)}
                   className="mt-6 inline-flex items-center justify-center rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
                 >
                   ABRIR PAINEL
-                </Link>
+                </button>
               </div>
             </div>
           )

@@ -182,22 +182,25 @@ function Admin() {
   return (
     <main className="min-h-screen bg-background px-4 py-12">
       <div className="mx-auto max-w-2xl">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             Painel administrativo
           </h1>
-          <Link
-            to="/"
-            reloadDocument
-            className="inline-flex shrink-0 items-center justify-center rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
-          >
-            Ver site
-          </Link>
-
+          <div className="flex items-center gap-3">
+            <BrasiliaClock />
+            <Link
+              to="/"
+              reloadDocument
+              className="inline-flex shrink-0 items-center justify-center rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
+            >
+              Ver site
+            </Link>
+          </div>
         </div>
         <p className="mt-2 text-sm text-muted-foreground">
-          Adicione links de vídeos do YouTube. O banner exibe um deles de forma
-          aleatória a cada carregamento da página.
+          Adicione links de vídeos do YouTube e arquivos. Use o campo de horário ao
+          lado de cada item para agendar a partir de que horário de Brasília ele
+          passa a ser exibido.
         </p>
 
         <form onSubmit={add} className="mt-8 flex flex-col gap-3 sm:flex-row">

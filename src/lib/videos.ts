@@ -8,6 +8,8 @@ export type VideoItem = {
   enabled?: boolean;
   /** Horário de Brasília (HH:MM) a partir do qual o conteúdo passa a ser exibido. */
   startAt?: string;
+  /** Ordem global de inclusão no painel. */
+  createdAt?: number;
 };
 
 export function extractYouTubeId(url: string): string | null {
@@ -56,7 +58,6 @@ export function embedUrl(youtubeId: string, loop = false) {
     rel: "0",
     playsinline: "1",
     showinfo: "0",
-    // Solicita a maior definição disponível
     hd: "1",
     vq: "hd2160",
   });
@@ -66,5 +67,3 @@ export function embedUrl(youtubeId: string, loop = false) {
   }
   return `https://www.youtube.com/embed/${youtubeId}?${params.toString()}`;
 }
-
-

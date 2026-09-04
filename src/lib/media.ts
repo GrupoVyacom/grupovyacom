@@ -14,6 +14,8 @@ export type MediaItem = {
   duration?: number; // segundos de exibição
   /** Quando false, o item não é exibido no site. */
   enabled?: boolean;
+  /** Horário de Brasília (HH:MM) a partir do qual o conteúdo passa a ser exibido. */
+  startAt?: string;
 };
 
 export const DEFAULT_MEDIA_DURATION = 8;

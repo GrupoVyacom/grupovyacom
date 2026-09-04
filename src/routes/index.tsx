@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { isScheduleActive } from "@/lib/schedule";
 import { Pause, Play, RectangleHorizontal, RectangleVertical, RotateCw, SkipForward, Link2 } from "lucide-react";
 import whatsappQr from "@/assets/whatsapp_qr.png";
 import { embedUrl, loadVideos, type VideoItem } from "@/lib/videos";
@@ -43,7 +44,8 @@ function formatTime(seconds: number) {
 }
 
 function Index() {
-  const [slides, setSlides] = useState<Slide[]>([]);
+  const [allSlides, setAllSlides] = useState<Slide[]>([]);
+  const [tick, setTick] = useState(() => Date.now());
   const [index, setIndex] = useState(0);
   const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(true);
@@ -74,10 +76,31 @@ function Index() {
       ...videos.map((v) => ({ kind: "video" as const, id: v.id, video: v })),
       ...media.map((m) => ({ kind: "media" as const, id: m.id, media: m })),
     ];
-    setSlides(list);
+    setAllSlides(list);
     setIndex(0);
     setReady(true);
   }, []);
+
+  // Reavalia os agendamentos (horário de Brasília) a cada 15 segundos
+  useEffect(() => {
+    const id = window.setInterval(() => setTick(Date.now()), 15000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const slides = useMemo(
+    () =>
+      allSlides.filter((s) =>
+        isScheduleActive(
+          s.kind === "video" ? s.video.startAt : s.media.startAt,
+          new Date(tick),
+        ),
+      ),
+    [allSlides, tick],
+  );
+
+  useEffect(() => {
+    if (index >= slides.length) setIndex(0);
+  }, [index, slides.length]);
 
   useEffect(() => {
     let cancelled = false;
@@ -349,6 +372,12 @@ function Index() {
                     className="h-32 w-32 rounded-md object-contain"
                   />
                 </a>
+                <Link
+                  to="/admin"
+                  className="mt-6 inline-flex items-center justify-center rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
+                >
+                  ABRIR PAINEL
+                </Link>
               </div>
             </div>
           )

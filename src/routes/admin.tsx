@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { FileText, Film } from "lucide-react";
+import { Clock, FileText, Film } from "lucide-react";
+import { brasiliaDate, brasiliaTime } from "@/lib/schedule";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -46,6 +47,30 @@ export const Route = createFileRoute("/admin")({
   }),
   component: Admin,
 });
+
+function BrasiliaClock() {
+  const [now, setNow] = useState<Date | null>(null);
+
+  useEffect(() => {
+    setNow(new Date());
+    const id = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <div className="flex shrink-0 items-center gap-2 rounded-md border border-border bg-card px-3 py-2">
+      <Clock className="h-4 w-4 text-muted-foreground" />
+      <div className="leading-tight">
+        <p className="text-sm font-semibold tabular-nums text-card-foreground">
+          {now ? brasiliaTime(now) : "--:--:--"}
+        </p>
+        <p className="text-[11px] text-muted-foreground">
+          {now ? `Brasília · ${brasiliaDate(now)}` : "Horário de Brasília"}
+        </p>
+      </div>
+    </div>
+  );
+}
 
 function Admin() {
   const [videos, setVideos] = useState<VideoItem[]>([]);
@@ -157,22 +182,25 @@ function Admin() {
   return (
     <main className="min-h-screen bg-background px-4 py-12">
       <div className="mx-auto max-w-2xl">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             Painel administrativo
           </h1>
-          <Link
-            to="/"
-            reloadDocument
-            className="inline-flex shrink-0 items-center justify-center rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
-          >
-            Ver site
-          </Link>
-
+          <div className="flex items-center gap-3">
+            <BrasiliaClock />
+            <Link
+              to="/"
+              reloadDocument
+              className="inline-flex shrink-0 items-center justify-center rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
+            >
+              Ver site
+            </Link>
+          </div>
         </div>
         <p className="mt-2 text-sm text-muted-foreground">
-          Adicione links de vídeos do YouTube. O banner exibe um deles de forma
-          aleatória a cada carregamento da página.
+          Adicione links de vídeos do YouTube e arquivos. Use o campo de horário ao
+          lado de cada item para agendar a partir de que horário de Brasília ele
+          passa a ser exibido.
         </p>
 
         <form onSubmit={add} className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -201,6 +229,22 @@ function Admin() {
               <span className="flex-1 truncate text-sm text-card-foreground">
                 {v.url}
               </span>
+              <div className="flex shrink-0 flex-col gap-1">
+                <span className="text-[11px] text-muted-foreground">Exibir a partir de</span>
+                <Input
+                  type="time"
+                  aria-label={`Horário de exibição de ${v.url}`}
+                  value={v.startAt ?? ""}
+                  onChange={(e) =>
+                    update(
+                      videos.map((i) =>
+                        i.id === v.id ? { ...i, startAt: e.target.value } : i,
+                      ),
+                    )
+                  }
+                  className="h-8 w-28"
+                />
+              </div>
               <div className="flex shrink-0 items-center gap-2">
                 <Switch
                   checked={v.enabled !== false}
@@ -324,6 +368,23 @@ function Admin() {
                     {formatSize(m.size)}
                   </span>
                 </span>
+
+                <div className="flex shrink-0 flex-col gap-1">
+                  <span className="text-[11px] text-muted-foreground">Exibir a partir de</span>
+                  <Input
+                    type="time"
+                    aria-label={`Horário de exibição de ${m.name}`}
+                    value={m.startAt ?? ""}
+                    onChange={(e) =>
+                      updateMedia(
+                        media.map((i) =>
+                          i.id === m.id ? { ...i, startAt: e.target.value } : i,
+                        ),
+                      )
+                    }
+                    className="h-8 w-28"
+                  />
+                </div>
 
                 {m.type === "video" ? (
                   <span className="shrink-0 text-xs text-muted-foreground">

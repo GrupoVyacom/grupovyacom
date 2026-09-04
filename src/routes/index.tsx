@@ -44,7 +44,8 @@ function formatTime(seconds: number) {
 }
 
 function Index() {
-  const [slides, setSlides] = useState<Slide[]>([]);
+  const [allSlides, setAllSlides] = useState<Slide[]>([]);
+  const [tick, setTick] = useState(() => Date.now());
   const [index, setIndex] = useState(0);
   const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(true);

@@ -6,6 +6,8 @@ export type VideoItem = {
   youtubeId: string;
   /** Quando false, o item não é exibido no site. */
   enabled?: boolean;
+  /** Horário de Brasília (HH:MM) a partir do qual o conteúdo passa a ser exibido. */
+  startAt?: string;
 };
 
 export function extractYouTubeId(url: string): string | null {

@@ -145,7 +145,11 @@ function Index() {
 
   const next = useCallback(() => {
     if (slides.length < 2) return;
-    setIndex((i) => (i + 1) % slides.length);
+    setIndex((i) => {
+      let r = i;
+      while (r === i) r = Math.floor(Math.random() * slides.length);
+      return r;
+    });
     setPlaying(true);
   }, [slides.length]);
 

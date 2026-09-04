@@ -372,6 +372,12 @@ function Index() {
                     className="h-32 w-32 rounded-md object-contain"
                   />
                 </a>
+                <Link
+                  to="/admin"
+                  className="mt-6 inline-flex items-center justify-center rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
+                >
+                  ABRIR PAINEL
+                </Link>
               </div>
             </div>
           )

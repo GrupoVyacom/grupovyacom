@@ -75,10 +75,31 @@ function Index() {
       ...videos.map((v) => ({ kind: "video" as const, id: v.id, video: v })),
       ...media.map((m) => ({ kind: "media" as const, id: m.id, media: m })),
     ];
-    setSlides(list);
+    setAllSlides(list);
     setIndex(0);
     setReady(true);
   }, []);
+
+  // Reavalia os agendamentos (horário de Brasília) a cada 15 segundos
+  useEffect(() => {
+    const id = window.setInterval(() => setTick(Date.now()), 15000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const slides = useMemo(
+    () =>
+      allSlides.filter((s) =>
+        isScheduleActive(
+          s.kind === "video" ? s.video.startAt : s.media.startAt,
+          new Date(tick),
+        ),
+      ),
+    [allSlides, tick],
+  );
+
+  useEffect(() => {
+    if (index >= slides.length) setIndex(0);
+  }, [index, slides.length]);
 
   useEffect(() => {
     let cancelled = false;

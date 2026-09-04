@@ -229,6 +229,22 @@ function Admin() {
               <span className="flex-1 truncate text-sm text-card-foreground">
                 {v.url}
               </span>
+              <div className="flex shrink-0 flex-col gap-1">
+                <span className="text-[11px] text-muted-foreground">Exibir a partir de</span>
+                <Input
+                  type="time"
+                  aria-label={`Horário de exibição de ${v.url}`}
+                  value={v.startAt ?? ""}
+                  onChange={(e) =>
+                    update(
+                      videos.map((i) =>
+                        i.id === v.id ? { ...i, startAt: e.target.value } : i,
+                      ),
+                    )
+                  }
+                  className="h-8 w-28"
+                />
+              </div>
               <div className="flex shrink-0 items-center gap-2">
                 <Switch
                   checked={v.enabled !== false}

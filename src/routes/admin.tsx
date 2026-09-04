@@ -1,10 +1,11 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Clock, FileText, Film } from "lucide-react";
 import { brasiliaDate, brasiliaTime } from "@/lib/schedule";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { gateStatus } from "@/lib/gate.functions";
 import {
   extractYouTubeId,
   loadVideos,
@@ -26,9 +27,13 @@ import {
   type MediaItem,
 } from "@/lib/media";
 
-
-
 export const Route = createFileRoute("/admin")({
+  beforeLoad: async () => {
+    const { unlocked } = await gateStatus();
+    if (!unlocked) {
+      throw redirect({ to: "/" });
+    }
+  },
   head: () => ({
     meta: [
       { title: "Painel Administrativo | Banner de Vídeos" },
@@ -73,393 +78,161 @@ function BrasiliaClock() {
 }
 
 function Admin() {
-  const [videos, setVideos] = useState<VideoItem[]>([]);
-  const [url, setUrl] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [media, setMedia] = useState<MediaItem[]>([]);
-  const [mediaError, setMediaError] = useState<string | null>(null);
-  const [mediaDuration, setMediaDuration] = useState(String(DEFAULT_MEDIA_DURATION));
+  const [videos, setVideos] = useState<VideoItem[]>(() => loadVideos());
+  const [media, setMedia] = useState<MediaItem[]>(() => loadMedia());
+  const [videoUrl, setVideoUrl] = useState("");
+  const [videoTitle, setVideoTitle] = useState("");
+  const [message, setMessage] = useState("");
+  const [uploadError, setUploadError] = useState("");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const [previews, setPreviews] = useState<Record<string, string>>({});
 
-
-  useEffect(() => {
-    setVideos(loadVideos());
-    setMedia(loadMedia());
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    const created: string[] = [];
-    (async () => {
-      const entries: Record<string, string> = {};
-      for (const m of media) {
-        if (m.type !== "image") continue;
-        const url = await getMediaUrl(m);
-        if (url) {
-          entries[m.id] = url;
-          if (url.startsWith("blob:")) created.push(url);
-        }
-      }
-      if (!cancelled) setPreviews(entries);
-    })();
-    return () => {
-      cancelled = true;
-      created.forEach((u) => URL.revokeObjectURL(u));
-    };
-  }, [media]);
-
-  function updateMedia(next: MediaItem[]) {
-    setMedia(next);
-    try {
-      saveMedia(next);
-    } catch {
-      setMediaError("Não foi possível salvar: arquivo grande demais para o navegador.");
+  const addVideo = () => {
+    const youtubeId = extractYouTubeId(videoUrl.trim());
+    if (!youtubeId) {
+      setMessage("Informe um link válido do YouTube.");
+      return;
     }
-  }
+    const item: VideoItem = {
+      id: crypto.randomUUID(),
+      youtubeId,
+      title: videoTitle.trim() || "Vídeo",
+      enabled: true,
+    };
+    const next = [...videos, item];
+    setVideos(next);
+    saveVideos(next);
+    setVideoUrl("");
+    setVideoTitle("");
+    setMessage("Vídeo adicionado.");
+  };
 
-  async function onFiles(files: FileList | null) {
+  const toggleVideo = (id: string) => {
+    const next = videos.map((video) => (video.id === id ? { ...video, enabled: !video.enabled } : video));
+    setVideos(next);
+    saveVideos(next);
+  };
+
+  const removeVideo = (id: string) => {
+    const next = videos.filter((video) => video.id !== id);
+    setVideos(next);
+    saveVideos(next);
+    setMessage("Vídeo removido.");
+  };
+
+  const handleFiles = async (files: FileList | null) => {
     if (!files?.length) return;
-    const parsedDuration = Number(mediaDuration);
-    const seconds =
-      Number.isFinite(parsedDuration) && parsedDuration > 0
-        ? Math.min(Math.round(parsedDuration), 3600)
-        : DEFAULT_MEDIA_DURATION;
-    const accepted: MediaItem[] = [];
-    let err: string | null = null;
+    setUploadError("");
+    const next = [...media];
     for (const file of Array.from(files)) {
-      const type = isAcceptedMedia(file);
-      if (!type) {
-        err = "Apenas imagens (JPG, PNG, WEBP…), PDFs e vídeos são aceitos.";
+      if (!isAcceptedMedia(file)) {
+        setUploadError(`Arquivo não suportado: ${file.name}`);
         continue;
       }
-      const limit = maxSizeFor(type);
+      const limit = maxSizeFor(file);
       if (file.size > limit) {
-        err = `"${file.name}" excede o limite de ${formatSize(limit)}.`;
+        setUploadError(`${file.name}: limite de ${formatSize(limit)}.`);
         continue;
       }
       const id = crypto.randomUUID();
-      // Guarda o arquivo original (sem compressão) no IndexedDB
-      await putMediaBlob(id, file);
-      accepted.push({
+      const type = file.type === "application/pdf" ? "pdf" : file.type.startsWith("video/") ? "video" : "image";
+      const item = {
         id,
         name: file.name,
         type,
+        enabled: true,
         size: file.size,
-        duration: seconds,
-        blobKey: id,
-        ...(file.type ? { mimeType: file.type } : {}),
-      });
+        mimeType: file.type,
+        dataUrl: await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        }),
+      } as MediaItem;
+      try {
+        await putMediaBlob(id, file);
+      } catch {
+        // O dataUrl permanece como fallback para ambientes sem IndexedDB.
+      }
+      next.push(item);
     }
+    setMedia(next);
+    saveMedia(next);
+  };
 
-    setMediaError(err);
-    if (accepted.length) updateMedia([...media, ...accepted]);
-    if (fileInputRef.current) fileInputRef.current.value = "";
-  }
+  const toggleMedia = (id: string) => {
+    const next = media.map((item) => (item.id === id ? { ...item, enabled: !item.enabled } : item));
+    setMedia(next);
+    saveMedia(next);
+  };
 
-
-  function update(next: VideoItem[]) {
-    setVideos(next);
-    saveVideos(next);
-  }
-
-  function add(e: React.FormEvent) {
-    e.preventDefault();
-    const youtubeId = extractYouTubeId(url);
-    if (!youtubeId) {
-      setError("Link do YouTube inválido.");
-      return;
-    }
-    if (videos.some((v) => v.youtubeId === youtubeId)) {
-      setError("Esse vídeo já foi adicionado.");
-      return;
-    }
-    setError(null);
-    update([...videos, { id: crypto.randomUUID(), url: url.trim(), youtubeId }]);
-    setUrl("");
-  }
+  const removeMedia = async (id: string) => {
+    const next = media.filter((item) => item.id !== id);
+    setMedia(next);
+    saveMedia(next);
+    await deleteMediaBlob(id);
+    setMessage("Mídia removida.");
+  };
 
   return (
-    <main className="min-h-screen bg-background px-4 py-12">
-      <div className="mx-auto max-w-2xl">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            Painel administrativo
-          </h1>
+    <main className="min-h-screen bg-background text-foreground">
+      <header className="border-b border-border bg-card">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
+          <div>
+            <h1 className="text-xl font-semibold">Painel Administrativo</h1>
+            <p className="text-sm text-muted-foreground">Gerencie vídeos e mídias do banner.</p>
+          </div>
           <div className="flex items-center gap-3">
             <BrasiliaClock />
-            <Link
-              to="/"
-              reloadDocument
-              className="inline-flex shrink-0 items-center justify-center rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
-            >
-              Ver site
-            </Link>
+            <Link to="/" className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent">Voltar</Link>
           </div>
         </div>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Adicione links de vídeos do YouTube e arquivos. Use o campo de horário ao
-          lado de cada item para agendar a partir de que horário de Brasília ele
-          passa a ser exibido.
-        </p>
+      </header>
 
-        <form onSubmit={add} className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Input
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            placeholder="https://www.youtube.com/watch?v=..."
-            aria-label="Link do vídeo no YouTube"
-          />
-          <Button type="submit">Adicionar</Button>
-        </form>
-        {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
-
-        <ul className="mt-8 space-y-3">
-          {videos.map((v) => (
-            <li
-              key={v.id}
-              className="flex items-center gap-3 rounded-lg border border-border bg-card p-3"
-            >
-              <img
-                src={`https://img.youtube.com/vi/${v.youtubeId}/mqdefault.jpg`}
-                alt={`Miniatura do vídeo ${v.youtubeId}`}
-                loading="lazy"
-                className="h-12 w-20 rounded object-cover"
-              />
-              <span className="flex-1 truncate text-sm text-card-foreground">
-                {v.url}
-              </span>
-              <div className="flex shrink-0 flex-col gap-1">
-                <span className="text-[11px] text-muted-foreground">Exibir a partir de</span>
-                <Input
-                  type="time"
-                  aria-label={`Horário de exibição de ${v.url}`}
-                  value={v.startAt ?? ""}
-                  onChange={(e) =>
-                    update(
-                      videos.map((i) =>
-                        i.id === v.id ? { ...i, startAt: e.target.value } : i,
-                      ),
-                    )
-                  }
-                  className="h-8 w-28"
-                />
-              </div>
-              <div className="flex shrink-0 items-center gap-2">
-                <Switch
-                  checked={v.enabled !== false}
-                  aria-label={`Ativar exibição de ${v.url}`}
-                  onCheckedChange={(checked) =>
-                    update(
-                      videos.map((i) =>
-                        i.id === v.id ? { ...i, enabled: checked } : i,
-                      ),
-                    )
-                  }
-                />
-                <span
-                  className={`w-14 text-xs font-medium ${v.enabled !== false ? "text-foreground" : "text-muted-foreground"}`}
-                >
-                  {v.enabled !== false ? "Ativo" : "Oculto"}
-                </span>
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => update(videos.filter((i) => i.id !== v.id))}
-              >
-                Remover
-              </Button>
-            </li>
-          ))}
-          {videos.length === 0 && (
-            <li className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-              Nenhum vídeo cadastrado ainda.
-            </li>
-          )}
-        </ul>
-
-        <section className="mt-12">
-          <h2 className="text-lg font-semibold tracking-tight text-foreground">
-            Imagens, PDFs e vídeos
-          </h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Campo exclusivo para arquivos: envie imagens (JPG, PNG, WEBP, GIF) e
-            documentos PDF de até {formatSize(MAX_MEDIA_SIZE)}, ou vídeos de qualquer
-            extensão (MP4, MOV, AVI, MKV, WEBM…) de até {formatSize(MAX_VIDEO_SIZE)} cada,
-            mantidos na resolução original (sem compressão).
-          </p>
-
-          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-stretch">
-            <label
-              htmlFor="media-upload"
-              className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-card p-8 text-center transition-colors hover:bg-accent"
-            >
-              <FileText className="h-6 w-6 text-muted-foreground" />
-              <span className="text-sm font-medium text-card-foreground">
-                Selecionar imagens, PDFs ou vídeos
-              </span>
-              <span className="text-xs text-muted-foreground">
-                Vídeos até {formatSize(MAX_VIDEO_SIZE)} · imagens e PDFs até{" "}
-                {formatSize(MAX_MEDIA_SIZE)}
-              </span>
-            </label>
-
-            <div className="flex flex-col justify-center gap-2 rounded-lg border border-border bg-card p-4 sm:w-56">
-              <label
-                htmlFor="media-duration"
-                className="text-sm font-medium text-card-foreground"
-              >
-                Tempo de exibição
-              </label>
-              <div className="flex items-center gap-2">
-                <Input
-                  id="media-duration"
-                  type="number"
-                  min={1}
-                  max={3600}
-                  value={mediaDuration}
-                  onChange={(e) => setMediaDuration(e.target.value)}
-                />
-                <span className="text-sm text-muted-foreground">seg</span>
-              </div>
-              <span className="text-xs text-muted-foreground">
-                Aplicado aos arquivos enviados em seguida.
-              </span>
+      <div className="mx-auto max-w-6xl space-y-8 px-6 py-8">
+        <section className="rounded-xl border border-border bg-card p-6 shadow-sm">
+          <div className="mb-5 flex items-center gap-3">
+            <Film className="h-5 w-5" />
+            <div>
+              <h2 className="font-semibold">Vídeos do YouTube</h2>
+              <p className="text-sm text-muted-foreground">Adicione e ative os vídeos exibidos no banner.</p>
             </div>
-            <input
-              id="media-upload"
-              ref={fileInputRef}
-              type="file"
-              multiple
-              accept="image/*,video/*,application/pdf,.pdf,.mp4,.mov,.m4v,.webm,.ogv,.avi,.wmv,.flv,.mkv,.mpeg,.mpg,.3gp,.3g2,.ts,.mts,.m2ts,.vob,.divx,.f4v"
-              className="sr-only"
-              onChange={(e) => onFiles(e.target.files)}
-            />
           </div>
-          {mediaError && <p className="mt-2 text-sm text-destructive">{mediaError}</p>}
-
-          <ul className="mt-6 space-y-3">
-            {media.map((m) => (
-              <li
-                key={m.id}
-                className="flex items-center gap-3 rounded-lg border border-border bg-card p-3"
-              >
-                {m.type === "image" ? (
-                  <img
-                    src={previews[m.id] ?? m.dataUrl}
-                    alt={m.name}
-                    loading="lazy"
-                    className="h-12 w-20 rounded object-cover"
-                  />
-                ) : (
-                  <span className="flex h-12 w-20 items-center justify-center rounded bg-muted">
-                    {m.type === "video" ? (
-                      <Film className="h-5 w-5 text-muted-foreground" />
-                    ) : (
-                      <FileText className="h-5 w-5 text-muted-foreground" />
-                    )}
-                  </span>
-                )}
-                <span className="flex-1 truncate text-sm text-card-foreground">
-                  {m.name}
-                  <span className="ml-2 text-xs text-muted-foreground">
-                    {m.type === "pdf" ? "PDF" : m.type === "video" ? "Vídeo" : "Imagem"} ·{" "}
-                    {formatSize(m.size)}
-                  </span>
-                </span>
-
-                <div className="flex shrink-0 flex-col gap-1">
-                  <span className="text-[11px] text-muted-foreground">Exibir a partir de</span>
-                  <Input
-                    type="time"
-                    aria-label={`Horário de exibição de ${m.name}`}
-                    value={m.startAt ?? ""}
-                    onChange={(e) =>
-                      updateMedia(
-                        media.map((i) =>
-                          i.id === m.id ? { ...i, startAt: e.target.value } : i,
-                        ),
-                      )
-                    }
-                    className="h-8 w-28"
-                  />
-                </div>
-
-                {m.type === "video" ? (
-                  <span className="shrink-0 text-xs text-muted-foreground">
-                    duração total
-                  </span>
-                ) : (
-                  <div className="flex shrink-0 items-center gap-1">
-                    <Input
-                      type="number"
-                      min={1}
-                      max={3600}
-                      aria-label={`Tempo de exibição de ${m.name}`}
-                      value={String(m.duration ?? DEFAULT_MEDIA_DURATION)}
-                      onChange={(e) => {
-                        const v = Number(e.target.value);
-                        updateMedia(
-                          media.map((i) =>
-                            i.id === m.id
-                              ? {
-                                  ...i,
-                                  duration:
-                                    Number.isFinite(v) && v > 0
-                                      ? Math.min(Math.round(v), 3600)
-                                      : DEFAULT_MEDIA_DURATION,
-                                }
-                              : i,
-                          ),
-                        );
-                      }}
-                      className="h-8 w-20"
-                    />
-                    <span className="text-xs text-muted-foreground">seg</span>
-                  </div>
-                )}
-
-                <div className="flex shrink-0 items-center gap-2">
-                  <Switch
-                    checked={m.enabled !== false}
-                    aria-label={`Ativar exibição de ${m.name}`}
-                    onCheckedChange={(checked) =>
-                      updateMedia(
-                        media.map((i) =>
-                          i.id === m.id ? { ...i, enabled: checked } : i,
-                        ),
-                      )
-                    }
-                  />
-                  <span
-                    className={`w-14 text-xs font-medium ${m.enabled !== false ? "text-foreground" : "text-muted-foreground"}`}
-                  >
-                    {m.enabled !== false ? "Ativo" : "Oculto"}
-                  </span>
-                </div>
-
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    if (m.blobKey) void deleteMediaBlob(m.blobKey);
-                    updateMedia(media.filter((i) => i.id !== m.id));
-                  }}
-                >
-                  Remover
-                </Button>
-              </li>
-            ))}
-            {media.length === 0 && (
-              <li className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-                Nenhum arquivo enviado ainda.
-              </li>
-            )}
-          </ul>
+          <div className="grid gap-3 md:grid-cols-[1fr_1fr_auto]">
+            <Input value={videoUrl} onChange={(event) => setVideoUrl(event.target.value)} placeholder="Link do YouTube" />
+            <Input value={videoTitle} onChange={(event) => setVideoTitle(event.target.value)} placeholder="Título (opcional)" />
+            <Button type="button" onClick={addVideo}>Adicionar</Button>
+          </div>
+          <div className="mt-6 divide-y divide-border rounded-lg border border-border">
+            {videos.length ? videos.map((video) => (
+              <div key={video.id} className="flex items-center justify-between gap-4 p-4">
+                <div className="min-w-0"><p className="truncate font-medium">{video.title}</p><p className="text-xs text-muted-foreground">{video.youtubeId}</p></div>
+                <div className="flex items-center gap-3"><Switch checked={video.enabled !== false} onCheckedChange={() => toggleVideo(video.id)} /><Button variant="outline" size="sm" onClick={() => removeVideo(video.id)}>Remover</Button></div>
+              </div>
+            )) : <p className="p-4 text-sm text-muted-foreground">Nenhum vídeo cadastrado.</p>}
+          </div>
         </section>
+
+        <section className="rounded-xl border border-border bg-card p-6 shadow-sm">
+          <div className="mb-5 flex items-center gap-3">
+            <FileText className="h-5 w-5" />
+            <div><h2 className="font-semibold">Imagens, PDFs e vídeos locais</h2><p className="text-sm text-muted-foreground">Faça upload das mídias exibidas no banner.</p></div>
+          </div>
+          <input ref={fileInputRef} type="file" multiple accept="image/*,application/pdf,video/*" className="hidden" onChange={(event) => { void handleFiles(event.target.files); event.currentTarget.value = ""; }} />
+          <Button type="button" onClick={() => fileInputRef.current?.click()}>Selecionar arquivos</Button>
+          {uploadError && <p className="mt-3 text-sm text-destructive">{uploadError}</p>}
+          <div className="mt-6 divide-y divide-border rounded-lg border border-border">
+            {media.length ? media.map((item) => (
+              <div key={item.id} className="flex items-center justify-between gap-4 p-4">
+                <div className="min-w-0"><p className="truncate font-medium">{item.name}</p><p className="text-xs text-muted-foreground">{item.type} · {formatSize(item.size ?? 0)}</p></div>
+                <div className="flex items-center gap-3"><Switch checked={item.enabled !== false} onCheckedChange={() => toggleMedia(item.id)} /><Button variant="outline" size="sm" onClick={() => void removeMedia(item.id)}>Remover</Button></div>
+              </div>
+            )) : <p className="p-4 text-sm text-muted-foreground">Nenhuma mídia cadastrada.</p>}
+          </div>
+        </section>
+
+        {message && <p className="text-sm text-muted-foreground">{message}</p>}
       </div>
     </main>
   );
 }
-

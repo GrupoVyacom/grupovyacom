@@ -46,11 +46,6 @@ export function saveVideos(videos: VideoItem[]) {
   window.localStorage.setItem(VIDEOS_STORAGE_KEY, JSON.stringify(videos));
 }
 
-export function pickRandom(videos: VideoItem[]): VideoItem | null {
-  if (videos.length === 0) return null;
-  return videos[Math.floor(Math.random() * videos.length)] ?? null;
-}
-
 export function embedUrl(youtubeId: string, loop = false) {
   const params = new URLSearchParams({ enablejsapi: "1", autoplay: "1", mute: "1", controls: "0", modestbranding: "1", rel: "0", playsinline: "1", showinfo: "0", hd: "1", vq: "hd2160" });
   if (loop) { params.set("loop", "1"); params.set("playlist", youtubeId); }

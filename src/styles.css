@@ -141,4 +141,9 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
+
+  /* Oculta o badge "Edit with Lovable" injetado pela plataforma. */
+  #lovable-badge {
+    display: none !important;
+  }
 }

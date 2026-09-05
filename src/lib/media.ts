@@ -10,7 +10,7 @@ export type MediaItem = {
   size: number;
   duration?: number;
   enabled?: boolean;
-  startAt?: string;
+  startAt?: string | undefined;
   /** Ordem definida manualmente no painel. */
   order?: number;
   /** Ordem global de inclusão no painel, usada como fallback. */

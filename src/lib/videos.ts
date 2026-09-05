@@ -6,7 +6,7 @@ export type VideoItem = {
   youtubeId: string;
   title?: string;
   enabled?: boolean;
-  startAt?: string;
+  startAt?: string | undefined;
   /** Duração configurada no painel, em minutos. */
   durationMinutes?: number;
   /** Ordem definida manualmente no painel. */

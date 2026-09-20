@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Lock, Pause, Play, RectangleHorizontal, RectangleVertical, RotateCw, SkipForward, Link2 } from "lucide-react";
 import whatsappQr from "@/assets/whatsapp_qr.png.asset.json";
 import { embedUrl, loadVideos, type VideoItem } from "@/lib/videos";
+import { instagramEmbedUrl, loadInstagram, type InstagramItem } from "@/lib/instagram";
 import { unlockSite } from "@/lib/gate.functions";
 import { DEFAULT_MEDIA_DURATION, getMediaUrl, loadMedia, type MediaItem } from "@/lib/media";
 import { isScheduleActive } from "@/lib/schedule";
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/")({
 
 type Slide =
   | { kind: "video"; id: string; video: VideoItem }
+  | { kind: "instagram"; id: string; instagram: InstagramItem }
   | { kind: "media"; id: string; media: MediaItem };
 
 function formatTime(seconds: number) {
@@ -29,15 +31,15 @@ function formatTime(seconds: number) {
 }
 
 function orderOf(slide: Slide) {
-  return slide.kind === "video" ? slide.video.order : slide.media.order;
+  return slide.kind === "video" ? slide.video.order : slide.kind === "instagram" ? slide.instagram.order : slide.media.order;
 }
 
 function compareSlides(a: Slide, b: Slide) {
   const ao = Number.isFinite(orderOf(a)) ? Number(orderOf(a)) : Number.MAX_SAFE_INTEGER;
   const bo = Number.isFinite(orderOf(b)) ? Number(orderOf(b)) : Number.MAX_SAFE_INTEGER;
   if (ao !== bo) return ao - bo;
-  const ac = a.kind === "video" ? (a.video.createdAt ?? 0) : (a.media.createdAt ?? 0);
-  const bc = b.kind === "video" ? (b.video.createdAt ?? 0) : (b.media.createdAt ?? 0);
+  const ac = a.kind === "video" ? (a.video.createdAt ?? 0) : a.kind === "instagram" ? (a.instagram.createdAt ?? 0) : (a.media.createdAt ?? 0);
+  const bc = b.kind === "video" ? (b.video.createdAt ?? 0) : b.kind === "instagram" ? (b.instagram.createdAt ?? 0) : (b.media.createdAt ?? 0);
   if (ac !== bc) return ac - bc;
   return a.id.localeCompare(b.id);
 }
@@ -96,9 +98,11 @@ function Index() {
 
   useEffect(() => {
     const videos = loadVideos().filter((v) => v.enabled !== false);
+    const instagram = loadInstagram().filter((m) => m.enabled !== false);
     const media = loadMedia().filter((m) => m.enabled !== false);
     const combined: Slide[] = [
       ...videos.map((v) => ({ kind: "video" as const, id: v.id, video: v })),
+      ...instagram.map((m) => ({ kind: "instagram" as const, id: m.id, instagram: m })),
       ...media.map((m) => ({ kind: "media" as const, id: m.id, media: m })),
     ];
     combined.sort(compareSlides);
@@ -171,7 +175,7 @@ function Index() {
   useEffect(() => {
     if (!slide || slide.kind !== "video") return;
     setCurrentTime(0);
-    const limit = Math.max(0.1, slide.video.durationMinutes ?? 1) * 60;
+    const limit = Math.max(1, slide.video.durationSeconds ?? (slide.video.durationMinutes ? slide.video.durationMinutes * 60 : 8));
     setDuration(limit);
     advancedRef.current = false;
     const startedAtRef = { value: performance.now() };
@@ -212,6 +216,16 @@ function Index() {
       window.clearInterval(timer);
     };
   }, [slide, next, playing]);
+
+  useEffect(() => {
+    if (!slide || slide.kind !== "instagram") return;
+    setCurrentTime(0);
+    const total = Math.max(1, slide.instagram.durationSeconds ?? 8);
+    setDuration(total);
+    if (!playing) return;
+    const timer = window.setInterval(() => setCurrentTime((current) => { if (current + 0.25 >= total) { next(); return 0; } return current + 0.25; }), 250);
+    return () => window.clearInterval(timer);
+  }, [slide, playing, next]);
 
   useEffect(() => {
     if (!slide || slide.kind !== "media" || slide.media.type === "video") return;
@@ -323,6 +337,8 @@ function Index() {
                   }}
                   className="pointer-events-none absolute left-1/2 top-1/2 border-0"
                 />
+              ) : slide.kind === "instagram" ? (
+                <iframe key={slide.id} title={slide.instagram.title ?? "Instagram"} src={instagramEmbedUrl(slide.instagram.url)} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen className="absolute inset-0 h-full w-full border-0" />
               ) : slide.media.type === "video" ? (
                 <video
                   key={slide.id}

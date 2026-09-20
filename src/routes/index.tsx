@@ -121,7 +121,7 @@ function Index() {
       allSlides
         .filter((s) =>
           isScheduleActive(
-            s.kind === "video" ? s.video.startAt : s.media.startAt,
+            s.kind === "video" ? s.video.startAt : s.kind === "instagram" ? s.instagram.startAt : s.media.startAt,
             new Date(tick),
           ),
         )

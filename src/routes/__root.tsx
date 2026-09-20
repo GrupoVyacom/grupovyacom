@@ -60,12 +60,22 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
           >
             Try again
           </button>
-          <a
-            href="/"
+          <button
+            onClick={() => {
+              try {
+                if ("caches" in window) {
+                  void caches.keys().then((keys) => Promise.all(keys.map((key) => caches.delete(key))));
+                }
+                window.sessionStorage.clear();
+              } catch {
+                // Cache APIs may be unavailable.
+              }
+              window.location.replace("/inicio");
+            }}
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
-            Go home
-          </a>
+            HOME
+          </button>
         </div>
       </div>
     </div>

@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Lock, Pause, Play, RectangleHorizontal, RectangleVertical, RotateCw, SkipForward, Link2 } from "lucide-react";
+import { Instagram, Lock, Pause, Play, RectangleHorizontal, RectangleVertical, RotateCw, SkipForward, Link2 } from "lucide-react";
 import whatsappQr from "@/assets/whatsapp_qr.png.asset.json";
 import { embedUrl, loadVideos, type VideoItem } from "@/lib/videos";
-import { instagramEmbedUrl, loadInstagram, type InstagramItem } from "@/lib/instagram";
+import { getInstagramType, instagramEmbedUrl, loadInstagram, type InstagramItem } from "@/lib/instagram";
 import { unlockSite } from "@/lib/gate.functions";
 import { DEFAULT_MEDIA_DURATION, getMediaUrl, loadMedia, type MediaItem } from "@/lib/media";
 import { isScheduleActive } from "@/lib/schedule";
@@ -338,7 +338,15 @@ function Index() {
                   className="pointer-events-none absolute left-1/2 top-1/2 border-0"
                 />
               ) : slide.kind === "instagram" ? (
-                <iframe key={slide.id} title={slide.instagram.title ?? "Instagram"} src={instagramEmbedUrl(slide.instagram.url)} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen className="absolute inset-0 h-full w-full border-0" />
+                getInstagramType(slide.instagram.url) === "story" ? (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-background p-8 text-center">
+                    <Instagram className="h-12 w-12" />
+                    <p className="max-w-lg text-lg font-semibold">Stories do Instagram não podem ser incorporados diretamente neste site.</p>
+                    <a href={slide.instagram.url} target="_blank" rel="noopener noreferrer" className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background">ABRIR NO INSTAGRAM</a>
+                  </div>
+                ) : (
+                  <iframe key={slide.id} title={slide.instagram.title ?? "Instagram"} src={instagramEmbedUrl(slide.instagram.url)} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen className="absolute inset-0 h-full w-full border-0" />
+                )
               ) : slide.media.type === "video" ? (
                 <video
                   key={slide.id}

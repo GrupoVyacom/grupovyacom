@@ -7,8 +7,10 @@ export type VideoItem = {
   title?: string;
   enabled?: boolean;
   startAt?: string | undefined;
-  /** Duração configurada no painel, em minutos. */
+  /** Duração configurada no painel, em minutos (legado). */
   durationMinutes?: number;
+  /** Duração configurada no painel, em segundos. */
+  durationSeconds?: number;
   /** Ordem definida manualmente no painel. */
   order?: number;
   /** Ordem global de inclusão no painel, usada como fallback. */

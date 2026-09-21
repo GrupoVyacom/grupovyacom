@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Instagram, Lock, Pause, Play, RectangleHorizontal, RectangleVertical, RotateCw, SkipForward, Link2 } from "lucide-react";
 import whatsappQr from "@/assets/whatsapp_qr.png.asset.json";
 import { embedUrl, loadVideos, type VideoItem } from "@/lib/videos";
-import { getInstagramType, instagramEmbedUrl, loadInstagram, type InstagramItem } from "@/lib/instagram";
+import { getInstagramType, loadInstagram, type InstagramItem } from "@/lib/instagram";
 import { unlockSite } from "@/lib/gate.functions";
 import { DEFAULT_MEDIA_DURATION, getMediaUrl, loadMedia, type MediaItem } from "@/lib/media";
 import { isScheduleActive } from "@/lib/schedule";
@@ -23,6 +23,50 @@ type Slide =
   | { kind: "video"; id: string; video: VideoItem }
   | { kind: "instagram"; id: string; instagram: InstagramItem }
   | { kind: "media"; id: string; media: MediaItem };
+
+function InstagramEmbed({ url, title }: { url: string; title?: string }) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!containerRef.current) return;
+    containerRef.current.innerHTML = "";
+    const blockquote = document.createElement("blockquote");
+    blockquote.className = "instagram-media";
+    blockquote.setAttribute("data-instgrm-permalink", url);
+    blockquote.setAttribute("data-instgrm-version", "14");
+    blockquote.style.width = "100%";
+    blockquote.style.maxWidth = "540px";
+    blockquote.style.minWidth = "326px";
+    blockquote.style.margin = "0 auto";
+    containerRef.current.appendChild(blockquote);
+
+    const process = () => {
+      const api = (window as Window & { instgrm?: { Embeds?: { process?: () => void } } }).instgrm;
+      api?.Embeds?.process?.();
+    };
+
+    const existing = document.querySelector('script[src="https://www.instagram.com/embed.js"]') as HTMLScriptElement | null;
+    if (existing) {
+      process();
+    } else {
+      const script = document.createElement("script");
+      script.async = true;
+      script.src = "https://www.instagram.com/embed.js";
+      script.onload = process;
+      document.body.appendChild(script);
+    }
+
+    return () => {
+      if (containerRef.current) containerRef.current.innerHTML = "";
+    };
+  }, [url]);
+
+  return (
+    <div className="absolute inset-0 flex items-center justify-center overflow-auto bg-background p-4">
+      <div ref={containerRef} aria-label={title ?? "Conteúdo do Instagram"} />
+    </div>
+  );
+}
 
 function formatTime(seconds: number) {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -345,7 +389,7 @@ function Index() {
                     <a href={slide.instagram.url} target="_blank" rel="noopener noreferrer" className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background">ABRIR NO INSTAGRAM</a>
                   </div>
                 ) : (
-                  <iframe key={slide.id} title={slide.instagram.title ?? "Instagram"} src={instagramEmbedUrl(slide.instagram.url)} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen className="absolute inset-0 h-full w-full border-0" />
+                  <InstagramEmbed url={slide.instagram.url} title={slide.instagram.title} />
                 )
               ) : slide.media.type === "video" ? (
                 <video

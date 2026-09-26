@@ -124,11 +124,24 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+function OfflineSupport() {
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if ("serviceWorker" in navigator) {
+      void navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => undefined);
+    }
+    if ("storage" in navigator && "persist" in navigator.storage) {
+      void navigator.storage.persist().catch(() => undefined);
+    }
+  }, []);
+  return null;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   return (
-    <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={queryClient}>\n      <OfflineSupport />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
     </QueryClientProvider>

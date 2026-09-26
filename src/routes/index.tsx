@@ -91,6 +91,7 @@ function compareSlides(a: Slide, b: Slide) {
 function Index() {
   const [allSlides, setAllSlides] = useState<Slide[]>([]);
   const [tick, setTick] = useState(() => Date.now());
+  const [isOnline, setIsOnline] = useState(() => typeof navigator === "undefined" ? true : navigator.onLine);
   const [index, setIndex] = useState(0);
   const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(true);
@@ -140,7 +141,7 @@ function Index() {
     };
   }, [showControlsTemporarily]);
 
-  useEffect(() => {
+  const loadAllSlides = useCallback(() => {
     const videos = loadVideos().filter((v) => v.enabled !== false);
     const instagram = loadInstagram().filter((m) => m.enabled !== false);
     const media = loadMedia().filter((m) => m.enabled !== false);
@@ -156,6 +157,22 @@ function Index() {
   }, []);
 
   useEffect(() => {
+    loadAllSlides();
+    const goOnline = () => {
+      setIsOnline(true);
+      loadAllSlides();
+      setTick(Date.now());
+    };
+    const goOffline = () => setIsOnline(false);
+    window.addEventListener("online", goOnline);
+    window.addEventListener("offline", goOffline);
+    return () => {
+      window.removeEventListener("online", goOnline);
+      window.removeEventListener("offline", goOffline);
+    };
+  }, [loadAllSlides]);
+
+  useEffect(() => {
     const id = window.setInterval(() => setTick(Date.now()), 15000);
     return () => window.clearInterval(id);
   }, []);
@@ -163,6 +180,7 @@ function Index() {
   const slides = useMemo(
     () =>
       allSlides
+        .filter((s) => isOnline || s.kind === "media")
         .filter((s) =>
           isScheduleActive(
             s.kind === "video" ? s.video.startAt : s.kind === "instagram" ? s.instagram.startAt : s.media.startAt,
@@ -170,7 +188,7 @@ function Index() {
           ),
         )
         .sort(compareSlides),
-    [allSlides, tick],
+    [allSlides, tick, isOnline],
   );
 
   useEffect(() => {

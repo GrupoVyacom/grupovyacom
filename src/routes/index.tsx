@@ -317,7 +317,7 @@ function Index() {
     setCurrentTime(0);
     setDuration(0);
     setPlaying(true);
-  }, [slide]);
+  }, [slide?.id, slide?.kind, slide?.kind === "media" ? slide.media.type : undefined]);
 
   useEffect(() => {
     const element = videoRef.current;

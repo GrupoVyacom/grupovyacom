@@ -230,6 +230,7 @@ function Index() {
 
   const next = useCallback(() => {
     if (slides.length < 2) return;
+    advancedRef.current = true;
     setIndex((current) => (current + 1) % slides.length);
     setPlaying(true);
   }, [slides.length]);
@@ -265,12 +266,12 @@ function Index() {
     const timer = window.setInterval(() => {
       if (advancedRef.current || !playing) return;
       const elapsed = (performance.now() - startedAtRef.value) / 1000;
-      setCurrentTime((current) => Math.max(current, Math.min(limit, elapsed)));
+      setCurrentTime(Math.min(limit, elapsed));
       if (elapsed >= limit) {
         advancedRef.current = true;
         next();
       }
-    }, 250);
+    }, 100);
 
     return () => {
       window.removeEventListener("message", onMessage);

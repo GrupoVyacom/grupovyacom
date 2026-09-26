@@ -229,8 +229,10 @@ function Index() {
   );
 
   const next = useCallback(() => {
-    if (slides.length < 2) return;
+    if (slides.length === 0) return;
     advancedRef.current = true;
+    // Avança sequencialmente e, ao chegar ao último item,
+    // reinicia automaticamente no primeiro da mesma ordem.
     setIndex((current) => (current + 1) % slides.length);
     setPlaying(true);
   }, [slides.length]);

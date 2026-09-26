@@ -46,5 +46,5 @@ export async function requestPersistentStorage() {
 }
 
 export function loadMedia(): MediaItem[] { if (typeof window === "undefined") return []; try { const raw = window.localStorage.getItem(MEDIA_STORAGE_KEY); if (!raw) return []; const parsed = JSON.parse(raw); return Array.isArray(parsed) ? (parsed as MediaItem[]) : []; } catch { return []; } }
-export function saveMedia(items: MediaItem[]) { if (typeof window === "undefined") return; window.localStorage.setItem(MEDIA_STORAGE_KEY, JSON.stringify(items)); }
+export function saveMedia(items: MediaItem[]) { if (typeof window === "undefined") return; const metadata = items.map(({ dataUrl, ...item }) => item); try { window.localStorage.setItem(MEDIA_STORAGE_KEY, JSON.stringify(metadata)); } catch { /* Arquivos ficam no IndexedDB; metadados essenciais permanecem no limite do localStorage. */ } }
 export function formatSize(bytes: number) { if (bytes < 1024) return `${bytes} B`; if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`; return `${(bytes / (1024 * 1024)).toFixed(1)} MB`; }

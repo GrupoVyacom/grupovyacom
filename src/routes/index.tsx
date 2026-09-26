@@ -314,10 +314,25 @@ function Index() {
 
   useEffect(() => {
     if (!slide || slide.kind !== "media" || slide.media.type !== "video") return;
+    const total = Math.max(1, slide.media.duration ?? DEFAULT_MEDIA_DURATION);
     setCurrentTime(0);
-    setDuration(0);
+    setDuration(total);
     setPlaying(true);
-  }, [slide?.id, slide?.kind, slide?.kind === "media" ? slide.media.type : undefined]);
+    advancedRef.current = false;
+
+    const startedAt = performance.now();
+    const timer = window.setInterval(() => {
+      if (advancedRef.current || !playing) return;
+      const elapsed = (performance.now() - startedAt) / 1000;
+      setCurrentTime(Math.min(total, elapsed));
+      if (elapsed >= total) {
+        advancedRef.current = true;
+        next();
+      }
+    }, 100);
+
+    return () => window.clearInterval(timer);
+  }, [slide?.id, slide?.kind, slide?.kind === "media" ? slide.media.type : undefined, slide?.kind === "media" ? slide.media.duration : undefined, playing, next]);
 
   useEffect(() => {
     const element = videoRef.current;

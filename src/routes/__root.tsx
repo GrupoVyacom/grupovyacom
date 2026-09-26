@@ -141,7 +141,8 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   return (
-    <QueryClientProvider client={queryClient}>\n      <OfflineSupport />
+    <QueryClientProvider client={queryClient}>
+      <OfflineSupport />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
     </QueryClientProvider>

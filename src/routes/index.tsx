@@ -24,7 +24,7 @@ type Slide =
   | { kind: "instagram"; id: string; instagram: InstagramItem }
   | { kind: "media"; id: string; media: MediaItem };
 
-function InstagramEmbed({ url, title }: { url: string; title?: string }) {
+function InstagramEmbed({ url, title }: { url: string; title?: string | undefined }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {

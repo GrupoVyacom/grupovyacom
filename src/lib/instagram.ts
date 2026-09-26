@@ -8,7 +8,7 @@ export type InstagramItem = {
   title?: string;
   type?: InstagramType;
   enabled?: boolean;
-  startAt?: string;
+  startAt?: string | undefined;
   durationSeconds?: number;
   order?: number;
   createdAt?: number;

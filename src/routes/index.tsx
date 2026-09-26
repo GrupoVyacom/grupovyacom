@@ -240,7 +240,7 @@ function Index() {
   useEffect(() => {
     if (!slide || slide.kind !== "video") return;
     setCurrentTime(0);
-    const limit = Math.max(1, slide.video.durationSeconds ?? (slide.video.durationMinutes ? slide.video.durationMinutes * 60 : 8));
+    const limit = Math.max(1, slide.video.durationSeconds ?? (slide.video.durationMinutes ? slide.video.durationMinutes * 60 : DEFAULT_MEDIA_DURATION));
     setDuration(limit);
     advancedRef.current = false;
     const startedAtRef = { value: performance.now() };
@@ -438,7 +438,6 @@ function Index() {
                   loop={slides.length < 2}
                   onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
                   onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-                  onEnded={next}
                   className="absolute inset-0 h-full w-full object-cover"
                 />
               ) : slide.media.type === "image" ? (

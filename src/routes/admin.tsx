@@ -10,7 +10,7 @@ import { extractYouTubeId, loadVideos, saveVideos, type VideoItem } from "@/lib/
 import { getInstagramType, isInstagramUrl, loadInstagram, saveInstagram, type InstagramItem } from "@/lib/instagram";
 import { formatSize, isAcceptedMedia, loadMedia, maxSizeFor, putMediaBlob, deleteMediaBlob, saveMedia, type MediaItem } from "@/lib/media";
 
-export const Route = createFileRoute("/admin")({ beforeLoad: async () => { const { unlocked } = await gateStatus(); if (!unlocked) throw redirect({ to: "/" }); }, head: () => ({ meta: [{ title: "Painel Administrativo | Banner de Vídeos" }] }), component: Admin });
+export const Route = createFileRoute("/admin")({ beforeLoad: async () => { const { unlocked } = await gateStatus(); if (!unlocked) throw redirect({ to: "/" }); }, head: () => ({ meta: [{ title: "Painel do Estabelecimento & Grupo Viacom | SaaS" }] }), component: Admin });
 function BrasiliaClock() { const [now, setNow] = useState<Date | null>(null); useEffect(() => { setNow(new Date()); const id = window.setInterval(() => setNow(new Date()), 1000); return () => window.clearInterval(id); }, []); return <div className="flex shrink-0 items-center gap-2 rounded-md border border-border bg-card px-3 py-2"><Clock className="h-4 w-4 text-muted-foreground" /><div className="leading-tight"><p className="text-sm font-semibold tabular-nums">{now ? brasiliaTime(now) : "--:--:--"}</p><p className="text-[11px] text-muted-foreground">{now ? `Brasília · ${brasiliaDate(now)}` : "Horário de Brasília"}</p></div></div>; }
 
 function Admin() {

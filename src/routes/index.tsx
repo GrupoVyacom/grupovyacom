@@ -501,7 +501,7 @@ function Index() {
                   className="mt-6 inline-flex items-center justify-center gap-2 rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
                 >
                   <Lock className="h-4 w-4" />
-                  ABRIR PAINEL
+                  PAINEL DE CONTROLE
                 </button>
               </div>
             </div>
@@ -598,7 +598,7 @@ function Index() {
                   className="rounded-md bg-foreground/90 px-3 py-1.5 text-xs font-medium text-background backdrop-blur"
                 >
                   <Lock className="mr-1 inline h-4 w-4" />
-                  ABRIR PAINEL
+                  PAINEL DE CONTROLE
                 </button>
               </div>
             </div>

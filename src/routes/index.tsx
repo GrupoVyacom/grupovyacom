@@ -477,7 +477,7 @@ function Index() {
               </div>
               <div className="flex max-w-md flex-col items-center gap-1">
                 <p className="text-lg font-medium text-foreground">Fred Moreira, Diretor de Projetos</p>
-                <p className="text-sm font-medium text-foreground/80">(71) 98827-2675</p>
+                <p className="text-2xl font-bold text-foreground">(71) 98827-2675</p>
                 <a
                   href="https://wa.me/+5571988272675"
                   target="_blank"

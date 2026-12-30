@@ -369,7 +369,7 @@ function Index() {
         setGateError("Senha incorreta. Tente novamente.");
         return;
       }
-      window.location.href = "/admin";
+      window.location.href = "/admin?tab=media";
     } catch {
       setGateError("Não foi possível validar a senha. Tente novamente.");
     } finally {

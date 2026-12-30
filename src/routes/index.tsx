@@ -449,6 +449,13 @@ function Index() {
                   loading="eager"
                   className="absolute inset-0 h-full w-full object-cover"
                 />
+              ) : slide.media.type === "url" ? (
+                <iframe
+                  key={slide.id}
+                  title={slide.media.name}
+                  src={slide.media.url}
+                  className="absolute inset-0 h-full w-full border-0"
+                />
               ) : (
                 <iframe
                   key={slide.id}

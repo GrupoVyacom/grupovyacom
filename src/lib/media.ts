@@ -3,7 +3,8 @@ export const MEDIA_STORAGE_KEY = "banner-media";
 export type MediaItem = {
   id: string;
   name: string;
-  type: "image" | "pdf" | "video";
+  type: "image" | "pdf" | "video" | "url";
+  url?: string;
   dataUrl?: string;
   blobKey?: string;
   mimeType?: string;
